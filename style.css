@@ -327,8 +327,9 @@ kbd {
 .project-item-large { grid-column: 1 / -1; }
 .project-media { aspect-ratio: 16 / 10; background: var(--surface-2); overflow: hidden; border-bottom: 1px solid var(--border); }
 .project-item-large .project-media { aspect-ratio: 16 / 8; }
-.project-media img { width: 100%; height: 100%; object-fit: cover; transition: transform .4s ease; }
-.project-item:hover .project-media img { transform: scale(1.02); }
+a.project-media { display: block; }
+.project-media img, .project-media video { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .4s ease; }
+.project-item:hover .project-media img, .project-item:hover .project-media video { transform: scale(1.02); }
 .project-body { padding: 16px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
 .project-body h3 { margin: 0; font-size: 15px; font-weight: 600; }
 .project-body p { margin: 0; font-size: 14px; color: var(--text-2); }

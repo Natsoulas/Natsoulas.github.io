@@ -1,4 +1,9 @@
 document.addEventListener('DOMContentLoaded', function () {
+    // Respect reduced-motion: keep preview clips on their poster frame
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        document.querySelectorAll('video[autoplay]').forEach(function (v) { v.removeAttribute('autoplay'); v.pause(); });
+    }
+
     // Experience accordion
     document.querySelectorAll('.work-list .work-item').forEach(function (item) {
         var header = item.querySelector('.work-item-header');

@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>LCVX Powered-Descent Landing — Niko Natsoulas</title>
+    <meta name="description" content="A 3D replay of a lossless-convexification powered-descent guidance solution, flown by a Falcon 9-style booster on Mars.">
+    <meta name="theme-color" content="#0a0c10">
+    <link rel="canonical" href="https://nicholasnatsoulas.com/lcvx-landing.html">
+    <link rel="icon" href="images/favicon.ico" type="image/x-icon">
+    <script src="theme.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .lcvx-hud {
+            position: absolute; left: 12px; top: 12px; z-index: 2;
+            min-width: 196px; padding: 10px 12px;
+            font: 500 12px/1.55 var(--mono); color: #e9edf2; letter-spacing: .02em;
+            background: rgba(8, 11, 16, 0.55); border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 10px; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+            pointer-events: none; font-variant-numeric: tabular-nums;
+        }
+        .lcvx-hud .row { display: flex; justify-content: space-between; gap: 14px; }
+        .lcvx-hud .k { color: #95a0ad; }
+        .lcvx-hud .clock { font-size: 15px; font-weight: 600; color: #fff; margin-bottom: 4px; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+        .lcvx-hud .sol { font-size: 10.5px; color: #7cb4ff; text-transform: uppercase; letter-spacing: .08em; }
+        .lcvx-hud .bar { height: 4px; margin: 3px 0 5px; border-radius: 2px; background: rgba(255,255,255,.12); overflow: hidden; }
+        .lcvx-hud .bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #ffb347, #ff6a2a); }
+        .lcvx-hud .event { margin-top: 4px; min-height: 1.55em; color: #ffcf4a; text-transform: uppercase; letter-spacing: .1em; font-size: 11px; }
+        .lcvx-hud.hidden { display: none; }
+        @media (max-width: 600px) {
+            .lcvx-hud { left: 8px; top: 8px; min-width: 0; padding: 7px 9px; font-size: 10.5px; }
+            .lcvx-hud .clock { font-size: 13px; }
+            .lcvx-hud .row.opt { display: none; }
+        }
+        .viz-loading { position: absolute; inset: 0; display: grid; place-items: center; color: #95a0ad; font: 500 13px var(--mono); pointer-events: none; }
+    </style>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
+          "lil-gui": "https://cdn.jsdelivr.net/npm/lil-gui@0.20.0/dist/lil-gui.esm.min.js"
+        }
+      }
+    </script>
+    <script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"></script>
+    <script>
+      window.MathJax = { chtml: { scale: 0.95 } };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-SMHMGJKP9F"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-SMHMGJKP9F');
+    </script>
+</head>
+<body>
+    <nav class="site-nav">
+        <div class="container-wide nav-inner">
+            <a href="index.html" class="brand"><span class="brand-mark">NN</span>Niko Natsoulas</a>
+            <div class="nav-links">
+                <a href="orbital-elements.html" class="nav-hide-sm">Orbits</a>
+                <a href="attitude-dynamics.html" class="nav-hide-sm">Attitude</a>
+                <a href="lcvx-landing.html" class="nav-hide-sm" aria-current="page">Landing</a>
+                <a href="index.html">Home</a>
+                <button class="icon-btn theme-toggle" type="button" aria-label="Toggle light/dark theme">
+                    <iconify-icon class="icon-moon" icon="mdi:weather-night"></iconify-icon>
+                    <iconify-icon class="icon-sun" icon="mdi:white-balance-sunny"></iconify-icon>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container-wide">
+        <header class="page-header">
+            <p class="eyebrow">Interactive · Trajectory Optimization</p>
+            <h1 class="page-title">Lossless Convexification Landing</h1>
+            <p class="page-subtitle">A powered-descent trajectory computed by convex optimization, flown in 3D. Every position, attitude and throttle setting comes from the solver output.</p>
+        </header>
+
+        <section class="lab" aria-label="Powered-descent landing visualization">
+            <div id="lcvx-visualization" class="lab-viewport">
+                <div class="viz-loading">Loading trajectory…</div>
+                <div class="lcvx-hud" id="lcvx-hud" aria-live="off">
+                    <div class="clock"><span id="hud-clock">T+ 00:00.0</span><span class="sol" id="hud-sol">Min fuel</span></div>
+                    <div class="row"><span class="k">Altitude</span><span id="hud-alt">—</span></div>
+                    <div class="row"><span class="k">Speed</span><span id="hud-speed">—</span></div>
+                    <div class="row opt"><span class="k">Downrange</span><span id="hud-range">—</span></div>
+                    <div class="row"><span class="k">Thrust</span><span id="hud-thrust">—</span></div>
+                    <div class="bar"><i id="hud-bar"></i></div>
+                    <div class="row opt"><span class="k">Tilt</span><span id="hud-tilt">—</span></div>
+                    <div class="row opt"><span class="k">Propellant</span><span id="hud-prop">—</span></div>
+                    <div class="event" id="hud-event"></div>
+                </div>
+                <div class="viz-hint"><iconify-icon icon="mdi:gesture-swipe"></iconify-icon><span class="hint-fine">Drag to orbit the booster · scroll to zoom</span><span class="hint-coarse">Drag to orbit · pinch to zoom</span></div>
+            </div>
+            <div class="controls-overlay" id="gui-container"></div>
+        </section>
+        <div class="legend" aria-label="Legend">
+            <span><i style="background:linear-gradient(90deg,#4c8dff,#ff8a3a)"></i>Planned trajectory (colored by thrust)</span>
+            <span><i style="background:#7cb4ff;opacity:.6"></i>Glide-slope cone</span>
+            <span><i style="background:#ffcf4a"></i>Thrust vector</span>
+        </div>
+
+        <section class="explanations">
+            <h2>What You're Watching</h2>
+            <p class="lead">The descent is the solution of the soft-landing problem from Açıkmeşe, Carson and Blackmore (2013), solved with CVXPY and Clarabel in my <a href="https://github.com/Natsoulas/lcvx-pdg" target="_blank" rel="noopener noreferrer">lcvx-pdg</a> repository.</p>
+            <div class="instructions-grid">
+                <div class="instruction-card">
+                    <h3><iconify-icon icon="mdi:chart-bell-curve-cumulative"></iconify-icon>Trajectory</h3>
+                    <ul>
+                        <li>Position and velocity come from the 1 s solver grid, interpolated with smooth splines</li>
+                        <li>The booster always points along the commanded thrust vector</li>
+                        <li>Plume length and brightness follow the thrust magnitude</li>
+                    </ul>
+                </div>
+                <div class="instruction-card">
+                    <h3><iconify-icon icon="mdi:tune-variant"></iconify-icon>Controls</h3>
+                    <ul>
+                        <li>Switch between the minimum-fuel and minimum-landing-error solutions</li>
+                        <li>Scrub the timeline, change playback speed, or pick a camera</li>
+                        <li>Drag the view at any time to take over the camera</li>
+                    </ul>
+                </div>
+                <div class="instruction-card">
+                    <h3><iconify-icon icon="mdi:rocket-launch-outline"></iconify-icon>Vehicle</h3>
+                    <ul>
+                        <li>The booster is a Falcon 9-style model built for this page</li>
+                        <li>The dynamics are the paper's Mars lander: 2,000 kg wet, 24 kN max thrust, g = 3.71 m/s²</li>
+                        <li>Legs deploy in the final seconds; dust kicks up as the plume reaches the ground</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <section class="explanations">
+            <h2>Lossless Convexification</h2>
+            <p class="lead">The soft-landing problem is nonconvex because the engine can't throttle below a minimum. A slack variable turns it into a convex problem with the same optimal solution.</p>
+            <div class="explanation-grid">
+                <div class="explanation-item">
+                    <h3>Dynamics</h3>
+                    <p>Translational motion in a planet-fixed frame, with thrust acceleration \(\mathbf{u} = \mathbf{T}/m\) and mass depletion:</p>
+                    <p class="equation">$$\ddot{\mathbf{r}} = \mathbf{g} + \mathbf{u}, \qquad \dot{z} = -\alpha\,\sigma, \quad z = \ln m$$</p>
+                </div>
+                <div class="explanation-item">
+                    <h3>The nonconvex constraint</h3>
+                    <p>The thrust magnitude is bounded above and below, an annulus rather than a ball:</p>
+                    <p class="equation">$$0 < \rho_1 \le \|\mathbf{T}_c\| \le \rho_2$$</p>
+                </div>
+                <div class="explanation-item">
+                    <h3>The relaxation</h3>
+                    <p>Introduce a slack \(\sigma\) and replace the annulus with a convex cone. At the optimum the relaxation is tight: \(\|\mathbf{u}\| = \sigma\).</p>
+                    <p class="equation">$$\|\mathbf{u}\| \le \sigma, \qquad \rho_1 e^{-z} \le \sigma \le \rho_2 e^{-z}$$</p>
+                </div>
+                <div class="explanation-item">
+                    <h3>Glide slope</h3>
+                    <p>The vehicle must stay inside a cone above the target, drawn in blue in the scene (30° minimum elevation):</p>
+                    <p class="equation">$$r_1 \ge \tan\gamma_{gs}\,\big\|(r_2, r_3) - \mathbf{q}\big\|$$</p>
+                </div>
+                <div class="explanation-item">
+                    <h3>Two problems</h3>
+                    <p>First solve for minimum landing error. Then, given that achievable miss distance, solve for minimum fuel:</p>
+                    <p class="equation">$$\min_{\mathbf{u},\sigma}\ \sum_k \sigma_k\,\Delta t \quad \text{s.t.}\ \|\mathbf{r}_{xy}(t_f) - \mathbf{q}\| \le d^\star$$</p>
+                </div>
+                <div class="explanation-item">
+                    <h3>Pointing</h3>
+                    <p>Thrust direction is limited to a cone about vertical, which also stays convex under the relaxation:</p>
+                    <p class="equation">$$\hat{\mathbf{e}}_1^{\mathsf T}\mathbf{u} \ge \sigma\cos\theta$$</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container-wide footer-inner">
+            <p>&copy; <span id="year">2026</span> Niko Natsoulas</p>
+            <div class="social-links">
+                <a href="mailto:nnatsoulas@gmail.com" aria-label="Email"><iconify-icon icon="mdi:email-outline"></iconify-icon></a>
+                <a href="https://github.com/Natsoulas" aria-label="GitHub" target="_blank" rel="noopener noreferrer"><iconify-icon icon="mdi:github"></iconify-icon></a>
+                <a href="https://www.linkedin.com/in/nicholasnatsoulas/" aria-label="LinkedIn" target="_blank" rel="noopener noreferrer"><iconify-icon icon="mdi:linkedin"></iconify-icon></a>
+                <a href="https://www.researchgate.net/profile/Nicholas-Natsoulas" aria-label="ResearchGate" target="_blank" rel="noopener noreferrer"><iconify-icon icon="simple-icons:researchgate"></iconify-icon></a>
+            </div>
+        </div>
+    </footer>
+
+    <script type="module" src="lcvx-landing.js"></script>
+</body>
+</html>
