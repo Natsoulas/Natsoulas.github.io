@@ -242,3 +242,63 @@ html:has(.gnss-page) { scroll-padding-top: calc(var(--nav-h) + var(--hud-h) + 12
     .ch-num { font-size: 32px; }
     .pq-body, .pq-fb, .pq-why { margin-left: 0; }
 }
+
+/* ==========================================================================
+   Part II — Build a receiver
+   ========================================================================== */
+.part-break { margin-top: 72px; padding: 56px 0 8px; border-top: 2px solid var(--accent); }
+.part-break .eyebrow { font: 600 12px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--accent); margin: 0 0 6px; }
+.part-break > h2 { font-size: clamp(30px, 4.6vw, 44px); margin: 0 0 16px; }
+.prelude {
+    max-width: 820px; margin: 4px 0 8px; padding: 14px 16px; overflow-x: auto;
+    font: 12.5px/1.6 var(--mono); color: var(--text-2); background: var(--bg-elev);
+    border: 1px solid var(--border); border-radius: var(--radius);
+}
+.prelude-note { font-size: 13px; max-width: 820px; }
+.hud-ch.part2 { border-radius: 7px; }
+.hud-ch.part2::before { border-radius: 5px; }
+.syl.part2 { border-style: dashed; }
+.syl.part2 .syl-n { color: var(--c-yel); }
+
+.ex-slot { display: flex; flex-direction: column; gap: 18px; margin-top: 24px; }
+.ex-card { border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); overflow: hidden; }
+.ex-card.is-done { border-color: color-mix(in srgb, var(--c-green) 55%, var(--border)); }
+.ex-head { display: grid; grid-template-columns: 34px 1fr auto; gap: 12px; align-items: center; padding: 14px 16px; border-bottom: 1px solid var(--border); background: var(--bg-elev); }
+.ex-n { width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; font: 600 13px var(--mono); background: var(--surface-2); color: var(--text-2); }
+.ex-card.is-done .ex-n { background: var(--c-green); color: var(--bg); }
+.ex-card.is-done .xp { color: var(--c-green); background: color-mix(in srgb, var(--c-green) 12%, transparent); }
+.ex-head h3 { margin: 0; font-size: 16px; }
+.ex-sig { font: 12px var(--mono); color: var(--accent); }
+.ex-prompt { padding: 6px 18px 2px; max-width: 900px; }
+.ex-prompt p, .ex-prompt li { font-size: 14.5px; color: var(--text-2); line-height: 1.65; }
+.ex-prompt code, .ex-out code, .prelude-note code { font: 12.5px var(--mono); color: var(--text); background: var(--surface-2); padding: 1px 5px; border-radius: 4px; }
+.ex-prompt .steps { padding-left: 20px; }
+.ex-prompt .steps li { margin-bottom: 4px; }
+.ex-deps { padding: 0 18px 10px; font-size: 12.5px; color: var(--text-2); }
+.dep { font: 12px var(--mono); padding: 1px 6px; border-radius: 5px; border: 1px solid var(--border); color: var(--muted); }
+.dep.mine { color: var(--c-green); border-color: color-mix(in srgb, var(--c-green) 50%, var(--border)); }
+.ex-editor { padding: 0 16px; }
+.ex-editor textarea {
+    width: 100%; min-height: 160px; resize: vertical; tab-size: 4;
+    font: 13px/1.55 var(--mono); color: #e6edf3; background: #0b0d11;
+    border: 1px solid var(--border-strong); border-radius: 8px; padding: 12px 14px; outline: none;
+}
+.ex-editor textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.ex-actions { padding: 10px 16px; }
+.ex-actions kbd { font-size: 10px; padding: 0 4px; margin-left: 4px; background: rgba(255,255,255,.15); border-color: transparent; color: inherit; }
+.ex-out { padding: 0 16px 14px; font-size: 13.5px; }
+.ex-out:empty { display: none; }
+.ex-out p { margin: 4px 0 8px; }
+.ex-err { font: 12.5px var(--mono); }
+.ex-hint { padding: 8px 12px; background: var(--surface-2); border-left: 3px solid var(--c-yel); border-radius: 0 8px 8px 0; color: var(--text-2); }
+.ex-tests { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.ex-tests td { padding: 6px 8px; border-top: 1px solid var(--border); vertical-align: top; color: var(--text-2); }
+.ex-tests td:first-child { width: 22px; font-weight: 700; }
+.ex-tests tr.pass td:first-child { color: var(--c-green); }
+.ex-tests tr.fail td:first-child { color: var(--c-red); }
+.ex-tests td:nth-child(2) { width: 38%; }
+.ex-tests code { word-break: break-all; }
+.ex-log, .ex-sol { margin: 8px 0 0; padding: 10px 12px; max-height: 360px; overflow: auto; font: 12px/1.5 var(--mono); color: #d6dde6; background: #0b0d11; border: 1px solid var(--border); border-radius: 8px; white-space: pre; }
+.ex-sol code { background: none; padding: 0; color: inherit; font: inherit; }
+.chk { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-2); cursor: pointer; }
+.chk input { accent-color: var(--c-red); }

@@ -11,16 +11,19 @@ const items = new Map(); // id → { xp, kind, chapter, title, el }
 const listeners = new Set();
 
 // Receiver-state ranks, from cold start to centimeter-level.
+// Thresholds are fractions of the total XP on the page, so adding content keeps the ladder honest.
 export const RANKS = [
-    { xp: 0, name: 'Cold start', note: 'No almanac, no time, no position.' },
-    { xp: 60, name: 'Searching', note: 'Sweeping code phase and Doppler.' },
-    { xp: 160, name: 'Acquired', note: 'You found a correlation peak.' },
-    { xp: 300, name: 'Code lock', note: 'DLL is pulling in.' },
-    { xp: 480, name: 'Carrier lock', note: 'PLL locked, data bits decoding.' },
-    { xp: 700, name: '3D fix', note: 'Four unknowns, four (or more) equations.' },
-    { xp: 950, name: 'Integrity monitored', note: 'You can tell when a fix is lying.' },
-    { xp: 1250, name: 'RTK fixed', note: 'Integer ambiguities resolved. Centimeters.' },
-];
+    { f: 0, name: 'Cold start', note: 'No almanac, no time, no position.' },
+    { f: 0.03, name: 'Searching', note: 'Sweeping code phase and Doppler.' },
+    { f: 0.08, name: 'Acquired', note: 'You found a correlation peak.' },
+    { f: 0.15, name: 'Code lock', note: 'DLL is pulling in.' },
+    { f: 0.24, name: 'Carrier lock', note: 'PLL locked, data bits decoding.' },
+    { f: 0.35, name: '3D fix', note: 'Four unknowns, four (or more) equations.' },
+    { f: 0.48, name: 'Integrity monitored', note: 'You can tell when a fix is lying.' },
+    { f: 0.62, name: 'Receiver builder', note: 'Your own code turns RINEX into a position.' },
+    { f: 0.8, name: 'Meter-level', note: 'Every correction accounted for.' },
+    { f: 0.95, name: 'RTK fixed', note: 'Integer ambiguities resolved. Centimeters.' },
+].map((r) => ({ ...r, get xp() { return Math.round(r.f * maxXp()); } }));
 
 function persist() {
     try { localStorage.setItem(KEY, JSON.stringify({ done: [...done], tries })); } catch (e) { /* private mode */ }
@@ -71,6 +74,15 @@ export function toast(msg) {
     toastBox.appendChild(t);
     setTimeout(() => t.classList.add('out'), 2600);
     setTimeout(() => t.remove(), 3200);
+}
+
+// ---------- Generic tasks (coding exercises) ----------
+// Registers an XP item whose completion the caller decides. Returns { done, complete }.
+export function task(chapter, key, xp, title, el) {
+    const id = `${chapter}:${key}`;
+    items.set(id, { xp, kind: 'code', chapter, title, el });
+    if (done.has(id) && el) el.classList.add('is-done');
+    return { get done() { return done.has(id); }, complete: () => complete(id) };
 }
 
 // ---------- Lab challenges ----------

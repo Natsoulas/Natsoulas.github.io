@@ -75,6 +75,10 @@
                 <a class="hud-ch" data-ch="ch-dop" href="#ch-dop" title="Geometry &amp; DOP">7<span class="ch-pct"></span></a>
                 <a class="hud-ch" data-ch="ch-raim" href="#ch-raim" title="Integrity (RAIM)">8<span class="ch-pct"></span></a>
                 <a class="hud-ch" data-ch="ch-beyond" href="#ch-beyond" title="DGNSS, RTK &amp; INS">9<span class="ch-pct"></span></a>
+                <a class="hud-ch part2" data-ch="ch-time" href="#ch-time" title="Build: time &amp; frames">10<span class="ch-pct"></span></a>
+                <a class="hud-ch part2" data-ch="ch-eph" href="#ch-eph" title="Build: broadcast orbits">11<span class="ch-pct"></span></a>
+                <a class="hud-ch part2" data-ch="ch-corr" href="#ch-corr" title="Build: corrections">12<span class="ch-pct"></span></a>
+                <a class="hud-ch part2" data-ch="ch-fix" href="#ch-fix" title="Build: your first real fix">13<span class="ch-pct"></span></a>
             </nav>
             <button class="hud-reset icon-btn" type="button" title="Reset progress" aria-label="Reset progress"><iconify-icon icon="mdi:restore"></iconify-icon></button>
         </div>
@@ -84,7 +88,7 @@
         <header class="page-header">
             <p class="eyebrow">Interactive course · Satellite Navigation</p>
             <h1 class="page-title">How GNSS Works</h1>
-            <p class="page-subtitle">A receiver in your pocket measures the time it takes radio signals to fall 20,000 km — to a few nanoseconds — using signals 20 dB below the noise. Nine chapters, each a lab you can break, with missions to complete and problem sets at the level of a graduate GNSS course.</p>
+            <p class="page-subtitle">A receiver in your pocket measures the time it takes radio signals to fall 20,000 km — to a few nanoseconds — using signals 20 dB below the noise. Part I is nine chapters of labs you can break, with missions and graduate-level problem sets. Part II has you write a receiver's navigation software and run it on real data.</p>
         </header>
 
         <section class="lab" id="hero-lab" aria-label="GPS constellation">
@@ -103,6 +107,7 @@
                     <li><b>Lab missions</b> <iconify-icon icon="mdi:flag-checkered"></iconify-icon> — goals you reach by manipulating the figure. They complete automatically.</li>
                     <li><b>Problem set</b> <iconify-icon icon="mdi:pencil-ruler"></iconify-icon> — numeric problems with worked solutions, the kind you'd see on an exam.</li>
                 </ul>
+                <p><b>Part II</b> is a programming track, like a graduate course's homework sequence: write the functions that turn a RINEX file into a position — GPS time, coordinate frames, the broadcast-ephemeris orbit, clock and atmosphere corrections, least squares — graded in the browser against real data.</p>
                 <p>XP moves your "receiver" from <b>Cold start</b> to <b>RTK fixed</b>. Progress is saved in this browser.</p>
             </div>
             <div class="syl-grid">
@@ -115,6 +120,10 @@
                 <a class="syl" data-ch="ch-dop" href="#ch-dop"><span class="syl-n">07</span><b>Geometry &amp; DOP</b><small>K&amp;H §11.2</small><span class="ch-pct"></span></a>
                 <a class="syl" data-ch="ch-raim" href="#ch-raim"><span class="syl-n">08</span><b>Integrity: RAIM</b><small>K&amp;H §11.4</small><span class="ch-pct"></span></a>
                 <a class="syl" data-ch="ch-beyond" href="#ch-beyond"><span class="syl-n">09</span><b>DGNSS, RTK &amp; INS</b><small>K&amp;H Ch. 12–13</small><span class="ch-pct"></span></a>
+                <a class="syl part2" data-ch="ch-time" href="#ch-time"><span class="syl-n">10 · BUILD</span><b>Time &amp; frames</b><small>3 coding exercises</small><span class="ch-pct"></span></a>
+                <a class="syl part2" data-ch="ch-eph" href="#ch-eph"><span class="syl-n">11 · BUILD</span><b>Broadcast orbits &amp; clocks</b><small>3 coding exercises</small><span class="ch-pct"></span></a>
+                <a class="syl part2" data-ch="ch-corr" href="#ch-corr"><span class="syl-n">12 · BUILD</span><b>Corrections</b><small>4 coding exercises</small><span class="ch-pct"></span></a>
+                <a class="syl part2" data-ch="ch-fix" href="#ch-fix"><span class="syl-n">13 · BUILD</span><b>Your first real fix</b><small>Real RINEX data</small><span class="ch-pct"></span></a>
             </div>
         </section>
 
@@ -355,6 +364,71 @@
                 </ul>
             </details>
             <div class="pset-slot"></div>
+        </section>
+
+
+        <!-- ================================================================ PART II -->
+        <section class="part-break" id="part-2">
+            <p class="eyebrow">Part II</p>
+            <h2>Build a receiver</h2>
+            <div class="prose">
+                <p>Part I let you <em>see</em> GNSS. Part II makes you <em>write</em> it — the navigation software of a real receiver, one function at a time, run against an hour of real dual-frequency data from GEONET station 0759 in Japan (2 April 2005, Trimble 5700, 30 s epochs). Each function is graded in your browser against a reference implementation. Once you pass one, <b>your</b> version is what later exercises call, so by Chapter 13 the fix is built entirely from your own code.</p>
+                <p>Write plain JavaScript. Every exercise can use this prelude:</p>
+            </div>
+            <pre class="prelude"><code>C, MU, OMEGA_E, F_REL, A_WGS, F_WGS, F_L1, F_L2, D2R, R2D, SEC_WEEK   // ICD constants
+sub(a, b), add(a, b), dot(a, b), norm(a)                               // 3-vectors as arrays
+solve(A, b)              // dense linear solve
+wrapWeek(dt)             // wrap a time difference into ±302,400 s
+selectEph(nav, prn, t)   // broadcast ephemeris with toe closest to t
+console.log(...)         // shows up under the test results</code></pre>
+            <p class="dim prelude-note">Data: RTKLIB sample files <code>07590920.05o/.05n</code> (GSI GEONET), RINEX 2.10. Code is saved in this browser. <kbd>Tab</kbd> indents, <kbd>⌘/Ctrl</kbd>+<kbd>Enter</kbd> runs.</p>
+        </section>
+
+        <section class="chapter" id="ch-time">
+            <header class="ch-head"><span class="ch-num">10</span><div><p class="eyebrow">Kaplan &amp; Hegarty §2.2, §2.7</p><h2>Time and frames</h2></div></header>
+            <div class="prose">
+                <p>Before a single range: what time is it, and where is "here"? GPS time is a continuous count of weeks and seconds; positions live in ECEF, but elevation masks, atmosphere models and humans need geodetic coordinates and the local horizon.</p>
+            </div>
+            <div class="ex-slot"></div>
+        </section>
+
+        <section class="chapter" id="ch-eph">
+            <header class="ch-head"><span class="ch-num">11</span><div><p class="eyebrow">Kaplan &amp; Hegarty §3.8, §10.2.1–10.2.3</p><h2>Broadcast orbits and clocks</h2></div></header>
+            <div class="prose">
+                <p>Each satellite broadcasts its own orbit as 16 quasi-Keplerian parameters, refreshed every two hours and valid for about four. Turning those into a position accurate to a meter or two takes Kepler's equation, three pairs of harmonic corrections, and one subtle term for Earth's rotation. Its clock parameters do the same job for time.</p>
+            </div>
+            <div class="ex-slot"></div>
+        </section>
+
+        <section class="chapter" id="ch-corr">
+            <header class="ch-head"><span class="ch-num">12</span><div><p class="eyebrow">Kaplan &amp; Hegarty §10.2.3–10.2.4</p><h2>Corrections</h2></div></header>
+            <div class="prose">
+                <p>Raw pseudoranges are off by tens of meters from the rotating frame, the ionosphere and the troposphere. These are the models every standard-positioning receiver runs.</p>
+            </div>
+            <div class="ex-slot"></div>
+        </section>
+
+        <section class="chapter" id="ch-fix">
+            <header class="ch-head"><span class="ch-num">13</span><div><p class="eyebrow">Kaplan &amp; Hegarty §2.5, Ch. 10–11</p><h2>Your first real fix</h2></div></header>
+            <div class="prose">
+                <p>Now the whole chain: select ephemerides, find transmit times, place the satellites, correct the ranges, solve. Then run it over all 120 epochs and compare against the station's surveyed coordinates.</p>
+            </div>
+            <div class="ex-slot"></div>
+            <figure class="figure" id="rx-finale">
+                <div class="fig-canvas tall"><canvas aria-label="Position error over one hour"></canvas></div>
+                <div class="fig-controls"></div>
+                <figcaption>East, north and up errors of the reference receiver over the hour (30 s epochs) relative to the station's surveyed position. Switch off a correction to see what it is worth on real data. Run your own <code>fixEpoch()</code> to overlay it in white.</figcaption>
+            </figure>
+            <div class="missions-slot"></div>
+            <details class="cheat"><summary>Exam sheet — Part II</summary>
+                <ul>
+                    <li>GPS time: weeks + seconds since 1980-01-06; no leap seconds (13 s ahead of UTC in 2005, 18 s since 2017).</li>
+                    <li>Broadcast orbit: Kepler + \(c_{us,uc,rs,rc,is,ic}\) at \(2\Phi\); node in ECEF via \(-\dot\Omega_e(t_k + t_{oe})\).</li>
+                    <li>\(\Delta t_{sv} = a_{f0} + a_{f1}\Delta t + a_{f2}\Delta t^2 + Fe\sqrt{A}\sin E - T_{GD}\) (drop \(T_{GD}\) for iono-free).</li>
+                    <li>Transmit time \(t_{rx} - P/c - \Delta t_{sv}\); Sagnac rotation by \(\dot\Omega_e\tau\) (~30 m).</li>
+                    <li>Klobuchar removes ~50% of iono on average; Saastamoinen ≈ 2.3 m dry + 0.1–0.3 m wet at zenith.</li>
+                </ul>
+            </details>
         </section>
 
         <section class="explanations refs">

@@ -6,6 +6,7 @@ import { initCorrelation, initAcquisition } from './codes.js';
 import { initDLL, initPLL } from './tracking.js';
 import { initGeometry, initRaim } from './geometry.js';
 import { initBudget } from './budget.js';
+import { initReceiverTrack } from './rx-lab.js';
 
 const C_LIGHT = 299792458, F1 = 1575.42e6, F2 = 1227.6e6, F5 = 1176.45e6;
 const LAM1 = C_LIGHT / F1;
@@ -157,6 +158,9 @@ Object.entries(PS).forEach(([id, qs]) => {
     const slot = chapter(id) && chapter(id).querySelector('.pset-slot');
     if (slot) problemSet(slot, id, qs);
 });
+
+// Part II: coding exercises (registers its XP items before the HUD first renders).
+safe('receiver track', initReceiverTrack);
 
 // =====================================================================================
 // HUD & syllabus
