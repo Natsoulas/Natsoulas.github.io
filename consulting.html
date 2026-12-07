@@ -3,12 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>GNC &amp; Simulation Consulting — Niko Natsoulas</title>
-    <meta name="description" content="Independent GNC, flight simulation and Monte Carlo analysis consulting for spacecraft and flight-vehicle programs.">
+    <title>Aerospace GNC and Modeling &amp; Simulation Consulting — Niko Natsoulas</title>
+    <meta name="description" content="Independent aerospace GNC and modeling &amp; simulation consulting for aircraft, UAS, guided systems, launch vehicles, reentry vehicles and spacecraft.">
     <meta name="theme-color" content="#0a0c10">
     <link rel="canonical" href="https://nicholasnatsoulas.com/consulting.html">
-    <meta property="og:title" content="GNC & Simulation Consulting — Niko Natsoulas">
-    <meta property="og:description" content="Guidance, navigation and control, high-fidelity simulation and Monte Carlo analysis, delivered as scoped work packages.">
+    <meta property="og:title" content="Aerospace GNC and Modeling & Simulation Consulting — Niko Natsoulas">
+    <meta property="og:description" content="Guidance, navigation and control, flight simulation and Monte Carlo analysis for any aerospace vehicle.">
     <meta property="og:image" content="https://nicholasnatsoulas.com/images/lcvx-landing-thumbnail.jpg">
     <link rel="icon" href="images/favicon.ico" type="image/x-icon">
     <script src="theme.js"></script>
@@ -33,6 +33,11 @@
         .cx-section > h2 { font-size: clamp(22px, 3vw, 30px); margin: 0 0 8px; letter-spacing: -0.01em; }
         .cx-section > p.lead { color: var(--text-2); margin: 0 0 26px; max-width: 720px; }
 
+        .domain-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
+        .domain { display: flex; flex-direction: column; gap: 6px; padding: 18px 16px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+        .domain iconify-icon { font-size: 26px; color: var(--accent); margin-bottom: 4px; }
+        .domain b { font-size: 14.5px; font-weight: 600; }
+        .domain span { font-size: 13px; color: var(--muted); line-height: 1.45; }
         .cap-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
         .cap { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px; display: flex; flex-direction: column; gap: 10px; transition: border-color .2s ease; }
         .cap:hover { border-color: var(--border-strong); }
@@ -43,9 +48,7 @@
 
         .pkg-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
         .pkg { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px 22px 18px; display: flex; flex-direction: column; }
-        .pkg header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 6px; }
-        .pkg h3 { margin: 0; font-size: 16px; font-weight: 600; }
-        .pkg .num { font: 500 12px var(--mono); color: var(--muted); }
+        .pkg h3 { margin: 0 0 6px; font-size: 16px; font-weight: 600; }
         .pkg > p { margin: 0 0 12px; font-size: 14px; color: var(--text-2); }
         .pkg ul { list-style: none; margin: 0 0 14px; padding: 0; display: grid; gap: 7px; }
         .pkg li { position: relative; padding-left: 22px; font-size: 14px; color: var(--text-2); }
@@ -99,6 +102,7 @@
         @media (max-width: 960px) {
             .cap-grid, .engage { grid-template-columns: repeat(2, minmax(0, 1fr)); }
             .work-grid, .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .domain-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
             .bg-grid { grid-template-columns: 1fr; }
             .cta { grid-template-columns: 1fr; }
             .cta .cx-actions { justify-content: flex-start; }
@@ -106,7 +110,7 @@
         @media (max-width: 640px) {
             .cx-hero { padding-top: 36px; }
             .cap-grid, .engage, .pkg-list, .steps { grid-template-columns: 1fr; }
-            .cx-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .cx-facts, .domain-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
             .cta { padding: 24px; }
         }
     </style>
@@ -125,8 +129,9 @@
         <div class="container-wide cx nav-inner">
             <a href="index.html" class="brand"><span class="brand-mark">NN</span>Niko Natsoulas</a>
             <div class="nav-links">
+                <a href="#domains" class="nav-hide-sm">Domains</a>
                 <a href="#capabilities" class="nav-hide-sm">Capabilities</a>
-                <a href="#packages" class="nav-hide-sm">Work packages</a>
+                <a href="#services" class="nav-hide-sm">Services</a>
                 <a href="#contact">Contact</a>
                 <a href="index.html" class="nav-hide-sm">Home</a>
                 <button class="icon-btn theme-toggle" type="button" aria-label="Toggle light/dark theme">
@@ -139,82 +144,95 @@
 
     <main class="container-wide cx">
         <header class="cx-hero">
-            <p class="eyebrow">Consulting · Engineering services</p>
-            <h1>GNC &amp; simulation engineering <span class="muted">for spacecraft and flight-vehicle programs.</span></h1>
-            <p class="lede">Independent support for guidance, navigation and control, high-fidelity flight simulation and Monte Carlo analysis, scoped as clear work packages with code, documentation and results your team can own.</p>
+            <p class="eyebrow">Consulting · Aerospace GNC and M&amp;S</p>
+            <h1>Aerospace GNC and modeling &amp; simulation, <span class="muted">for anything that flies.</span></h1>
+            <p class="lede">Independent engineering support for guidance, navigation and control, flight simulation and Monte Carlo analysis on aircraft, UAS, guided systems, launch vehicles, reentry vehicles and spacecraft. Results come with code, documentation and tests your team can own.</p>
             <div class="cx-actions">
                 <a class="btn btn-primary" href="mailto:nnatsoulas@gmail.com?subject=Consulting%20inquiry"><iconify-icon icon="mdi:email-outline"></iconify-icon>Start a conversation</a>
                 <a class="btn" href="#capabilities"><iconify-icon icon="mdi:view-grid-outline"></iconify-icon>View capabilities</a>
                 <a class="btn" href="files/Natsoulas_Nicholas_Resume.pdf?v=2026-12-06" target="_blank" rel="noopener noreferrer"><iconify-icon icon="mdi:file-document-outline"></iconify-icon>Resume</a>
             </div>
             <div class="cx-facts" aria-label="At a glance">
-                <div><b>9</b><span>GNC, simulation &amp; mission design roles across space industry and NASA</span></div>
-                <div><b>6DOF</b><span>Flight simulations built for spacecraft, reentry and launch vehicles</span></div>
+                <div><b>9</b><span>GNC, simulation &amp; mission design roles across aerospace, defense and NASA</span></div>
+                <div><b>6DOF</b><span>Flight simulations with aero, propulsion, GNSS and sensor models</span></div>
                 <div><b>MS</b><span>Aerospace (Astrodynamics &amp; Satellite Navigation), CU Boulder, 4.0 GPA</span></div>
                 <div><b>LA</b><span>Based in Los Angeles; remote or on-site in Southern California</span></div>
             </div>
         </header>
 
+        <section class="cx-section" id="domains">
+            <h2>Vehicles &amp; domains</h2>
+            <p class="lead">The core methods (6DOF dynamics, guidance and control, estimation, dispersion analysis) carry across every class of flight vehicle.</p>
+            <div class="domain-grid">
+                <div class="domain"><iconify-icon icon="mdi:airplane"></iconify-icon><b>Aircraft</b><span>Flight dynamics, autopilots, flight-test analysis</span></div>
+                <div class="domain"><iconify-icon icon="mdi:quadcopter"></iconify-icon><b>UAS &amp; autonomy</b><span>Guidance, navigation, autonomy-in-the-loop sim</span></div>
+                <div class="domain"><iconify-icon icon="mdi:target"></iconify-icon><b>Guided systems</b><span>Guidance laws, navigation, performance Monte Carlo</span></div>
+                <div class="domain"><iconify-icon icon="mdi:rocket-launch-outline"></iconify-icon><b>Launch vehicles</b><span>Ascent and landing guidance, impact-point prediction</span></div>
+                <div class="domain"><iconify-icon icon="mdi:meteor"></iconify-icon><b>Reentry &amp; hypersonics</b><span>Entry trajectories, reconstruction, flight safety</span></div>
+                <div class="domain"><iconify-icon icon="mdi:satellite-variant"></iconify-icon><b>Spacecraft</b><span>ADCS, orbit and attitude guidance, propulsion control</span></div>
+            </div>
+        </section>
+
         <section class="cx-section" id="capabilities">
             <h2>Capabilities</h2>
-            <p class="lead">The work I've done on flight programs, available for yours, from early trade studies through flight-data correlation.</p>
+            <p class="lead">From early trade studies and requirements through flight software and post-flight correlation.</p>
             <div class="cap-grid">
                 <article class="cap">
                     <span class="ic"><iconify-icon icon="mdi:axis-arrow"></iconify-icon></span>
                     <h3>GNC algorithm design</h3>
-                    <p>Attitude guidance modes, control laws and actuator logic, designed in simulation and carried through to flight-ready implementations.</p>
-                    <div class="tags"><span class="tag">ADCS</span><span class="tag">Attitude guidance</span><span class="tag">RCS allocation</span><span class="tag">FDIR</span></div>
+                    <p>Guidance laws, autopilots and attitude control, control allocation and fault management, designed in simulation and carried through to flight-ready code.</p>
+                    <div class="tags"><span class="tag">Guidance laws</span><span class="tag">Autopilots</span><span class="tag">Control allocation</span><span class="tag">FDIR</span></div>
                 </article>
                 <article class="cap">
                     <span class="ic"><iconify-icon icon="mdi:cube-scan"></iconify-icon></span>
-                    <h3>Flight &amp; mission simulation</h3>
-                    <p>High-fidelity 6DOF and multi-body models with GNSS, propulsion, sensor and actuator models, built to be fast, tested and reusable.</p>
+                    <h3>Modeling &amp; simulation</h3>
+                    <p>High-fidelity 6DOF and multi-body flight simulations with aerodynamics, propulsion, GNSS, sensor and actuator models, built to be fast, tested and reusable.</p>
                     <div class="tags"><span class="tag">6DOF</span><span class="tag">Basilisk</span><span class="tag">C++</span><span class="tag">Python</span></div>
                 </article>
                 <article class="cap">
                     <span class="ic"><iconify-icon icon="mdi:chart-bell-curve"></iconify-icon></span>
                     <h3>Monte Carlo &amp; performance analysis</h3>
-                    <p>Dispersion campaigns for pre-flight predictions, margin assessment and flight-safety analysis, with post-flight correlation against telemetry.</p>
+                    <p>Dispersion campaigns for performance predictions, margin and sensitivity assessment and flight-safety analysis, with correlation against flight-test data.</p>
                     <div class="tags"><span class="tag">Dispersions</span><span class="tag">Flight safety</span><span class="tag">IIP</span><span class="tag">Statistics</span></div>
                 </article>
                 <article class="cap">
                     <span class="ic"><iconify-icon icon="mdi:crosshairs-gps"></iconify-icon></span>
                     <h3>Navigation &amp; state estimation</h3>
-                    <p>Kalman filtering and trajectory reconstruction from IMU and GNSS data, from filter design to tuning and consistency checks.</p>
-                    <div class="tags"><span class="tag">EKF</span><span class="tag">IMU</span><span class="tag">GNSS</span><span class="tag">Reconstruction</span></div>
+                    <p>INS/GNSS navigation, Kalman filtering and trajectory reconstruction, from filter design to tuning and consistency checks.</p>
+                    <div class="tags"><span class="tag">EKF</span><span class="tag">INS/GNSS</span><span class="tag">Sensor models</span><span class="tag">Reconstruction</span></div>
                 </article>
                 <article class="cap">
                     <span class="ic"><iconify-icon icon="mdi:chart-timeline-variant"></iconify-icon></span>
-                    <h3>Trajectory &amp; mission design</h3>
-                    <p>Powered-descent guidance with convex optimization, orbit transfers and lunar mission design tooling.</p>
-                    <div class="tags"><span class="tag">Convex optimization</span><span class="tag">Astrodynamics</span><span class="tag">Julia</span></div>
+                    <h3>Trajectory optimization</h3>
+                    <p>Optimal trajectories and onboard guidance using convex optimization, from powered landing to transfer and mission design.</p>
+                    <div class="tags"><span class="tag">Convex optimization</span><span class="tag">Trajectory design</span><span class="tag">Astrodynamics</span></div>
                 </article>
                 <article class="cap">
                     <span class="ic"><iconify-icon icon="mdi:chip"></iconify-icon></span>
                     <h3>GNC flight software &amp; test</h3>
-                    <p>C++ GNC flight software, state machines and CONOPS logic, backed by unit tests, CI pipelines and hardware-in-the-loop testing.</p>
+                    <p>C++ GNC flight software, mode logic and state machines, backed by unit tests, CI pipelines and hardware-in-the-loop testing.</p>
                     <div class="tags"><span class="tag">C++</span><span class="tag">GTest</span><span class="tag">CI/CD</span><span class="tag">HITL</span></div>
                 </article>
             </div>
         </section>
 
-        <section class="cx-section" id="packages">
-            <h2>Work packages</h2>
-            <p class="lead">Typical engagements, each scoped up front with defined deliverables. Mix and match, or bring a problem that doesn't fit a box.</p>
+        <section class="cx-section" id="services">
+            <h2>Services</h2>
+            <p class="lead">Common starting points. Each engagement is scoped with you up front; bring a problem that doesn't fit a box, too.</p>
             <div class="pkg-list">
                 <article class="pkg">
-                    <header><h3>Simulation development</h3><span class="num">WP-01</span></header>
+                    <h3>Simulation development</h3>
                     <p>A flight simulation your team can run, extend and trust.</p>
                     <ul>
-                        <li>6DOF dynamics, environment and sensor/actuator models</li>
+                        <li>6DOF dynamics, aero, propulsion, environment and sensor/actuator models</li>
                         <li>Scenario configuration and batch-run tooling</li>
                         <li>Verification against analytic cases and reference data</li>
                         <li>Unit tests, CI and developer documentation</li>
                     </ul>
-                    <p class="fmt"><b>Delivered as</b> source code, test suite, model documentation</p>
+                    <p class="fmt"><b>Delivered as</b> source code, test suite, model documentation; your stack or mine (C++, Python, MATLAB/Simulink)</p>
                 </article>
                 <article class="pkg">
-                    <header><h3>GNC design &amp; implementation</h3><span class="num">WP-02</span></header>
+                    <h3>GNC design &amp; implementation</h3>
                     <p>Guidance, navigation and control algorithms from concept to tested code.</p>
                     <ul>
                         <li>Requirements flow-down and architecture trades</li>
@@ -225,18 +243,18 @@
                     <p class="fmt"><b>Delivered as</b> algorithm description documents, flight-style code, test results</p>
                 </article>
                 <article class="pkg">
-                    <header><h3>Monte Carlo analysis campaign</h3><span class="num">WP-03</span></header>
+                    <h3>Monte Carlo analysis campaign</h3>
                     <p>Statistical evidence that the design meets its requirements, with the margins quantified.</p>
                     <ul>
                         <li>Dispersion definition and uncertainty modeling</li>
                         <li>Campaign execution and data management</li>
                         <li>Performance, margin and sensitivity results</li>
-                        <li>Flight-safety and landing/impact-point analysis</li>
+                        <li>Flight-safety, footprint and impact-point analysis</li>
                     </ul>
                     <p class="fmt"><b>Delivered as</b> analysis report, plots, datasets, briefing slides</p>
                 </article>
                 <article class="pkg">
-                    <header><h3>Flight data reconstruction</h3><span class="num">WP-04</span></header>
+                    <h3>Flight-test data analysis</h3>
                     <p>Understand what the vehicle actually did, and feed it back into your models.</p>
                     <ul>
                         <li>Trajectory and attitude reconstruction from telemetry</li>
@@ -247,7 +265,7 @@
                     <p class="fmt"><b>Delivered as</b> reconstruction report, processed datasets, updated models</p>
                 </article>
                 <article class="pkg">
-                    <header><h3>Design review &amp; independent assessment</h3><span class="num">WP-05</span></header>
+                    <h3>Design review &amp; independent assessment</h3>
                     <p>A second set of eyes on GNC and simulation work before a milestone.</p>
                     <ul>
                         <li>Review of algorithms, models and analysis assumptions</li>
@@ -257,7 +275,7 @@
                     <p class="fmt"><b>Delivered as</b> review memo, annotated findings, debrief</p>
                 </article>
                 <article class="pkg">
-                    <header><h3>Tooling &amp; visualization</h3><span class="num">WP-06</span></header>
+                    <h3>Tooling &amp; visualization</h3>
                     <p>Make simulation results easy to run, share and understand.</p>
                     <ul>
                         <li>Cloud compute and storage workflows for large sim batches</li>
@@ -304,10 +322,10 @@
 
         <section class="cx-section" id="background">
             <h2>Background</h2>
-            <p class="lead">Hands-on GNC and simulation experience across spacecraft, reentry vehicles and launch systems.</p>
+            <p class="lead">Hands-on GNC and simulation experience across defense flight systems, spacecraft, reentry vehicles and launch systems.</p>
             <div class="bg-grid">
                 <div class="bio">
-                    <p>I'm a <strong>GNC and modeling, simulation &amp; analysis engineer</strong>. I've built flight simulations, Monte Carlo campaigns and GNC flight software across space stations, satellites, reentry capsules and launch vehicles, and I care about results that hold up in flight.</p>
+                    <p>I'm a <strong>GNC and modeling, simulation &amp; analysis engineer</strong>. I've built flight simulations, Monte Carlo campaigns and GNC flight software for defense flight systems, space stations, satellites, reentry capsules and launch vehicles. The physics and the rigor are the same whatever the vehicle, and I care about results that hold up in flight.</p>
                     <p>I hold an MS in Aerospace Engineering (Astrodynamics &amp; Satellite Navigation) from <strong>CU Boulder</strong>, where I did spacecraft simulation research in Dr. Hanspeter Schaub's AVS Lab on the Basilisk framework, and studied Mechanical Engineering at <strong>Cornell</strong>.</p>
                     <ul class="quals">
                         <li><iconify-icon icon="mdi:check-circle-outline"></iconify-icon>U.S. citizen</li>
@@ -362,7 +380,7 @@
 
         <section class="cta" id="contact">
             <div>
-                <h2>Have a GNC or simulation problem?</h2>
+                <h2>Have an aerospace GNC or simulation problem?</h2>
                 <p>Tell me about your vehicle, the question you need answered and your timeline. I'll reply with whether I can help and how I'd approach it.</p>
                 <div class="contact-list">
                     <a href="mailto:nnatsoulas@gmail.com?subject=Consulting%20inquiry"><iconify-icon icon="mdi:email-outline"></iconify-icon>nnatsoulas@gmail.com</a>
