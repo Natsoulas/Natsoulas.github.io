@@ -213,8 +213,8 @@ export function initCorrelation(root, report = () => {}) {
 
         // Correlation curve
         const f = narrow
-            ? plotFrame(view, { x0: 0, x1: 20, y0: -0.3, y1: 1.15, pad: { l: 46, r: 14, t: yMid[2] + amp + 40, b: 30 } })
-            : plotFrame(view, { x0: 0, x1: 20, y0: -0.3, y1: 1.15, pad: { l: leftW + 40, r: 16, t: 24, b: 34 } });
+            ? plotFrame(view, { x0: 0, x1: 20, y0: -0.3, y1: 1.15, pad: { l: 46, r: 14, t: yMid[2] + amp + 40, b: 38 } })
+            : plotFrame(view, { x0: 0, x1: 20, y0: -0.3, y1: 1.15, pad: { l: leftW + 40, r: 16, t: 24, b: 38 } });
         drawAxes(view, f, { xTicks: niceTicks(0, 20, 5), yTicks: [0, 0.5, 1], xLabel: 'replica delay τ̂ (chips)', yFmt: (v) => v.toFixed(1) });
         text(ctx, 'R(τ̂)', f.L + 6, f.T + 8, { color: C.yel, size: 12, font: 'serif', italic: true, weight: 600 });
         ctx.strokeStyle = C.yel; ctx.lineWidth = 1.8;
@@ -405,7 +405,7 @@ export function initAcquisition(root, report = () => {}) {
         }
 
         // Slice at the peak Doppler bin
-        const sl = plotFrame(view, { x0: 0, x1: 1023, y0: 0, y1: Math.max(g.thresh * 1.25, g.peak.v * 1.08), pad: { l: 58, r: 16, t: h * 0.64 + 22, b: 30 } });
+        const sl = plotFrame(view, { x0: 0, x1: 1023, y0: 0, y1: Math.max(g.thresh * 1.25, g.peak.v * 1.08), pad: { l: 58, r: 16, t: h * 0.64 + 22, b: 38 } });
         drawAxes(view, sl, { xTicks: [0, 200, 400, 600, 800, 1000], yTicks: niceTicks(0, sl.iy(sl.T), 3), xLabel: 'code phase (chips)', yFmt: (v) => v.toFixed(0) });
         text(ctx, `power at ${fPk >= 0 ? '+' : ''}${fPk.toFixed(0)} Hz (normalized to noise)`, sl.L + 6, sl.T + 6, { color: C.muted, size: 10.5 });
         const row = g.peak.d * g.nP;

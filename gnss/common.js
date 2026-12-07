@@ -82,12 +82,20 @@ export function animateWhileVisible(el, frame) {
 }
 
 // Pointer dragging on a canvas. hit(x, y) returns a handle or null; move(handle, x, y, e) applies it.
-export function draggable(canvas, { hit, move, end, hover }) {
+export function draggable(canvas, { hit, move, end, hover, tapOnly = false }) {
     let active = null;
     const pos = (e) => {
         const r = canvas.getBoundingClientRect();
         return [e.clientX - r.left, e.clientY - r.top];
     };
+    // Canvases allow vertical page scrolling on touch (touch-action: pan-y). Only a touch that lands
+    // on a draggable handle cancels the scroll, so the figure never traps the page.
+    canvas.addEventListener('touchstart', (e) => {
+        const t = e.touches[0];
+        if (tapOnly || !t || e.touches.length > 1) return; // taps don't need to block scrolling
+        const r = canvas.getBoundingClientRect();
+        if (hit(t.clientX - r.left, t.clientY - r.top, e) != null) e.preventDefault();
+    }, { passive: false });
     canvas.addEventListener('pointerdown', (e) => {
         const [x, y] = pos(e);
         active = hit(x, y, e);
@@ -110,7 +118,8 @@ export function draggable(canvas, { hit, move, end, hover }) {
         const a = active;
         active = null;
         canvas.style.cursor = '';
-        end && end(a, e);
+        // A cancelled pointer (e.g. the browser took the touch to scroll) is not a tap or a drop.
+        if (e.type !== 'pointercancel') end && end(a, e);
     };
     canvas.addEventListener('pointerup', stop);
     canvas.addEventListener('pointercancel', stop);
@@ -329,7 +338,7 @@ export function drawAxes(view, f, { xTicks, yTicks, xLabel, yLabel, xFmt = (v) =
     }
     line(ctx, f.L, f.B, f.R, f.B, C.axis);
     line(ctx, f.L, f.T, f.L, f.B, C.axis);
-    if (xLabel) text(ctx, xLabel, (f.L + f.R) / 2, Math.min(view.h - 6, f.B + 30), { color: C.muted, size: 11, align: 'center', base: 'bottom' });
+    if (xLabel) text(ctx, xLabel, (f.L + f.R) / 2, f.B + 33, { color: C.muted, size: 11, align: 'center', base: 'bottom' });
     if (yLabel) {
         ctx.translate(12, (f.T + f.B) / 2);
         ctx.rotate(-Math.PI / 2);

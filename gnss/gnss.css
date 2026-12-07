@@ -104,7 +104,7 @@ html:has(.gnss-page) { scroll-padding-top: calc(var(--nav-h) + var(--hud-h) + 12
 }
 .fig-canvas { position: relative; background: #0b0d11; min-height: 360px; }
 .fig-canvas.tall { height: clamp(420px, 62vh, 600px); }
-.fig-canvas canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+.fig-canvas canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: pan-y pinch-zoom; }
 .fig-controls { border-left: 1px solid var(--border); padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; overflow-y: auto; max-height: clamp(420px, 62vh, 600px); scrollbar-width: thin; }
 #hero-lab .fig-controls { border-left: 0; max-height: none; }
 .figure figcaption { grid-column: 1 / -1; padding: 12px 16px; font-size: 13.5px; color: var(--text-2); border-top: 1px solid var(--border); background: var(--surface); line-height: 1.6; }
@@ -395,3 +395,68 @@ dialog.practice::backdrop { background: rgba(0,0,0,.6); backdrop-filter: blur(3p
 .save-msg.ok { color: var(--c-green); } .save-msg.bad { color: var(--c-red); }
 .linkish { background: none; border: 0; padding: 0; color: var(--accent); font: inherit; cursor: pointer; text-decoration: underline; }
 .save-reset { align-self: flex-start; color: var(--c-red); }
+
+
+/* ==========================================================================
+   Touch screens
+   ========================================================================== */
+.rotate-toggle {
+    position: absolute; right: 10px; top: 10px; z-index: 3;
+    display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; min-height: 40px;
+    font: 600 13px var(--font); color: #e9edf2; background: rgba(8, 11, 16, .75);
+    border: 1px solid rgba(255,255,255,.18); border-radius: 999px; cursor: pointer;
+    -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+}
+.rotate-toggle.on { background: var(--accent-strong); border-color: transparent; color: #fff; }
+
+@media (pointer: coarse) {
+    /* iOS zooms into any focused field under 16px */
+    input:not([type=range]):not([type=checkbox]):not([type=file]), textarea, select { font-size: 16px !important; }
+    .ex-editor textarea { font-size: 14px !important; line-height: 1.5; }
+    @supports (-webkit-touch-callout: none) { .ex-editor textarea { font-size: 16px !important; } }
+    .kbd-only { display: none; }
+
+    /* Comfortable tap targets */
+    .fig-btn, .seg-btn { min-height: 40px; padding-top: 8px; padding-bottom: 8px; }
+    .fig-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+    .chip-btn { min-height: 36px; padding: 6px 10px; }
+    .pq-opt { min-height: 44px; padding: 10px 12px; }
+    .syl-practice { width: 36px; height: 36px; right: 6px; bottom: 6px; }
+    .syl { padding-bottom: 40px; }
+    .hud-save, .hud-practice .icon-btn { width: 38px; height: 38px; }
+    .hud-go { min-height: 38px; }
+    .ctl input[type="range"] { height: 28px; }
+    .chk { min-height: 36px; }
+    .chk input { width: 20px; height: 20px; }
+    .pr-x { font-size: 30px; padding: 4px 8px; }
+    .cheat summary, .save-paste summary { padding: 12px 0; }
+    .viz-hint { animation-delay: 10s; }
+}
+
+@media (max-width: 600px) {
+    .fig-canvas.tall { height: min(60svh, 520px); min-height: 340px; }
+    #hero-lab .lab-viewport { height: 52svh; }
+    .fig-controls { padding: 14px 12px; }
+    .figure figcaption { font-size: 13px; padding: 10px 12px; }
+    .ex-prompt, .ex-deps { padding-left: 12px; padding-right: 12px; }
+    .ex-editor, .ex-actions, .ex-out { padding-left: 10px; padding-right: 10px; }
+    .ex-head { padding: 12px; }
+    .ex-tests td:nth-child(2) { width: auto; }
+    .ex-tests tr { display: grid; grid-template-columns: 22px 1fr; }
+    .ex-tests td:nth-child(3) { grid-column: 2; padding-top: 0; border-top: 0; }
+    .prose p, .prose li { font-size: 15.5px; }
+    .ch-head { gap: 12px; }
+    .part-break { margin-top: 48px; padding-top: 40px; }
+    .pr-q { font-size: 17px; }
+    .pr-body { padding: 6px 16px 16px; }
+    .pr-foot { flex-direction: column; align-items: stretch; }
+    .pr-go { width: 100%; }
+    .save-body .btn-row .fig-btn, .save-body .btn-row label { flex: 1 1 100%; justify-content: center; }
+    .toast-box { left: 12px; right: 12px; bottom: 12px; }
+    .toast { text-align: center; }
+}
+
+/* Long formulas scroll inside themselves instead of widening the page */
+.gnss-page main { overflow-x: clip; }
+.gnss-page mjx-container[display="true"] { display: block; max-width: 100%; overflow-x: auto; overflow-y: hidden; }
+.gnss-page .prose mjx-container:not([display]), .gnss-page .ex-prompt mjx-container:not([display]) { max-width: 100%; overflow-x: auto; overflow-y: hidden; vertical-align: middle; }

@@ -235,7 +235,7 @@ function exerciseCard(ex, index) {
       <header class="ex-head"><span class="ex-n">${index}</span><div><h3>${ex.title}</h3><code class="ex-sig">${ex.name}()</code></div><span class="xp">${ex.xp} XP</span></header>
       <div class="ex-prompt">${ex.prompt}</div>
       <div class="ex-deps"></div>
-      <div class="ex-editor"><textarea spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Code for ${ex.name}"></textarea></div>
+      <div class="ex-editor"><textarea spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off" wrap="off" aria-label="Code for ${ex.name}"></textarea></div>
       <div class="ex-actions btn-row"></div>
       <div class="ex-out"></div>`;
     const ta = card.querySelector('textarea');
@@ -262,7 +262,7 @@ function exerciseCard(ex, index) {
 
     const t = task(ex.ch, `code-${ex.name}`, ex.xp, ex.title, card);
     const actions = card.querySelector('.ex-actions');
-    const runBtn = button(actions, 'Run tests <kbd>⌘↵</kbd>', () => run(), 'primary');
+    const runBtn = button(actions, 'Run tests <kbd class="kbd-only">⌘↵</kbd>', () => run(), 'primary');
     button(actions, 'Hint', () => { out.innerHTML = `<p class="ex-hint">${ex.hint}</p>`; });
     button(actions, 'Show solution', () => {
         out.innerHTML = `<p class="dim">Reference solution (copy it in if you're stuck — you still have to pass the tests):</p><pre class="ex-sol"><code></code></pre>`;
@@ -405,7 +405,7 @@ function initFinale(root) {
         const labels = [['East', COL.blue], ['North', COL.green], ['Up', COL.yel]];
         const rowH = (h - 30) / 3;
         labels.forEach(([lab, c], k) => {
-            const f = plotFrame(view, { x0: 0, x1: 60, y0: -m, y1: m, pad: { l: 54, r: 14, t: 10 + k * rowH, b: h - (10 + (k + 1) * rowH) + (k === 2 ? 20 : 8) } });
+            const f = plotFrame(view, { x0: 0, x1: 60, y0: -m, y1: m, pad: { l: 54, r: 14, t: 10 + k * rowH, b: h - (10 + (k + 1) * rowH) + (k === 2 ? 28 : 8) } });
             drawAxes(view, f, { xTicks: k === 2 ? [0, 10, 20, 30, 40, 50, 60] : [], yTicks: niceTicks(-m, m, 2), xLabel: k === 2 ? 'minutes after 2005-04-02 00:00 GPST' : null, yFmt: (v) => (Math.abs(v) >= 1000 ? `${v / 1000}k` : String(v)) });
             text(ctx, `${lab} error (m)`, f.L + 6, f.T + 8, { color: c, size: 11, weight: 600 });
             const plot = (s, color, width) => {

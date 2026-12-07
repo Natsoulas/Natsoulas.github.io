@@ -6,6 +6,7 @@ import {
 import { shared, skyView, dop, refreshDop, SATS } from './orbits.js';
 
 const D2R = Math.PI / 180;
+const TOUCH = typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches;
 const PLANE_COLORS = [C.yel, C.blue, C.green, C.pink, C.gold, C.purple];
 
 // Sky plot geometry: zenith at center, horizon at radius R, azimuth clockwise from north.
@@ -183,7 +184,7 @@ export function initGeometry(root, report = () => {}) {
                 ctx.globalAlpha = 1;
             });
         }
-        text(ctx, st.mode === 'live' ? 'sky plot · tracks show the next 3 h' : 'sky plot · drag satellites', sk.cx, sk.cy + sk.R + 20, { color: C.muted, size: 10.5, align: 'center' });
+        text(ctx, st.mode === 'live' ? 'sky plot · tracks show the next 3 h' : 'sky plot · drag satellites', sk.cx, sk.cy + sk.R + 24, { color: C.muted, size: 10.5, align: 'center' });
 
         // Error scatter (east/north) and vertical strip
         const box = narrow
@@ -311,6 +312,7 @@ export function initRaim(root, report = () => {}) {
         },
         move() {},
         end(prn) { toggle(prn); },
+        tapOnly: true,
     });
 
     function update() {
@@ -368,11 +370,11 @@ export function initRaim(root, report = () => {}) {
             if (ex) { line(ctx, x - 7, y - 7, x + 7, y + 7, C.red, 2); line(ctx, x + 7, y - 7, x - 7, y + 7, C.red, 2); }
             text(ctx, String(s.prn), x + 10, y - 9, { color: ex ? C.muted : C.text, size: 10.5, font: 'mono', weight: 600 });
         });
-        text(ctx, 'click to exclude / include', sk.cx, sk.cy + sk.R + 20, { color: C.muted, size: 10.5, align: 'center' });
+        text(ctx, `${TOUCH ? 'tap' : 'click'} to exclude / include`, sk.cx, sk.cy + sk.R + 24, { color: C.muted, size: 10.5, align: 'center' });
 
         // Normalized residual bars
         const L = narrow ? 40 : sk.cx + sk.R + 60, R = w - 16;
-        const T = narrow ? sk.cy + sk.R + 44 : 30, B = h - 40;
+        const T = narrow ? sk.cy + sk.R + 60 : 30, B = h - 40;
         const mid = (T + B) / 2;
         const scale = (B - T) / 2 / 8;
         line(ctx, L, mid, R, mid, C.axis);

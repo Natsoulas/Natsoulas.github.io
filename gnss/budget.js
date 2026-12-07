@@ -104,7 +104,7 @@ export function initBudget(root, report = () => {}) {
         });
 
         // Right: first-order iono delay vs frequency
-        const pad = narrow ? { l: 54, r: 16, t: h * 0.56 + 10, b: 32 } : { l: w * 0.52 + 64, r: 16, t: 20, b: 34 };
+        const pad = narrow ? { l: 54, r: 16, t: h * 0.56 + 10, b: 38 } : { l: w * 0.52 + 64, r: 16, t: 20, b: 38 };
         const ob = ionoObliquity(st.el);
         const ymax = ionoDelay(st.tec, 1.1e9) * ob * 1.1;
         const f = plotFrame(view, { x0: 1.1, x1: 1.65, y0: 0, y1: ymax, pad });

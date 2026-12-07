@@ -13,7 +13,7 @@ export function initRawLab(root) {
     const panel = root.querySelector('.fig-controls');
     const view = fitCanvas(canvas, () => redraw());
     const redraw = redrawer(draw);
-    const st = { tab: 'iono', arc: 0, M: 30, mineVel: null, seen: new Set() };
+    const st = { tab: 'iono', arc: 0, M: 30, mineVel: null, seen: new Set(), clicked: new Set() };
     let arcsSorted = [];
     let D = null, raw = null, velRef = null;
 
@@ -21,7 +21,7 @@ export function initRawLab(root) {
     const tabBtns = [['iono', 'Ionosphere'], ['smooth', 'Smoothing'], ['vel', 'Velocity']].map(([k, lab]) => {
         const b = el('button', 'seg-btn', lab);
         b.type = 'button';
-        b.addEventListener('click', () => { st.tab = k; paintTabs(); update(); });
+        b.addEventListener('click', () => { st.tab = k; st.clicked.add(k); paintTabs(); update(); });
         tabs.appendChild(b);
         return [k, b];
     });
@@ -46,7 +46,7 @@ export function initRawLab(root) {
     const out = readout(panel);
 
     const poll = challenges(root.parentElement.querySelector('.missions-slot'), 'ch-raw', [
-        { id: 'klob', xp: 25, title: 'Grade Klobuchar', desc: 'Open the Ionosphere tab and compare the measured vertical TEC with what the broadcast model assumed.', check: (s) => s.seen.has('iono') },
+        { id: 'klob', xp: 25, title: 'Grade Klobuchar', desc: 'Click the Ionosphere tab and compare the measured vertical TEC with what the broadcast model assumed.', check: (s) => s.clicked.has('iono') },
         { id: 'smooth', xp: 30, title: 'Quiet the code', desc: 'Pick a Hatch window that cuts the code noise to under a third of raw.', check: (s) => s.noiseRatio != null && s.noiseRatio < 0.33 },
         { id: 'diverge', xp: 25, title: 'Code–carrier divergence', desc: 'Push the window to 100+ epochs and watch the smoothed code lag the ionosphere.', check: (s) => s.tab === 'smooth' && s.M >= 100 },
         { id: 'still', xp: 50, title: 'A station that doesn\'t move', desc: 'Run your own solveVel() over the hour with 3D speed RMS under 2 cm/s.', check: (s) => s.mineRms != null && s.mineRms < 0.02 },
@@ -123,7 +123,7 @@ export function initRawLab(root) {
     function update() {
         if (!raw) return;
         st.seen.add(st.tab);
-        let html = '', report = { seen: st.seen, tab: st.tab, M: st.M };
+        let html = '', report = { seen: st.seen, clicked: st.clicked, tab: st.tab, M: st.M };
         if (st.tab === 'iono') {
             const s = ionoStats();
             html = `<div class="kv"><span>Measured vertical TEC (fit)</span><b class="c-yel">${s.a.toFixed(1)} + ${s.b.toFixed(1)}·t TECU</b></div>
@@ -160,7 +160,7 @@ export function initRawLab(root) {
         const xm = (tow) => (tow - T0) / 60;
         if (st.tab === 'iono') {
             const s = ionoStats();
-            const f = plotFrame(view, { x0: 0, x1: 60, y0: 0, y1: Math.max(30, s.kMean * 1.4), pad: { l: 50, r: 16, t: 18, b: 34 } });
+            const f = plotFrame(view, { x0: 0, x1: 60, y0: 0, y1: Math.max(30, s.kMean * 1.4), pad: { l: 50, r: 16, t: 18, b: 38 } });
             drawAxes(view, f, { xTicks: [0, 10, 20, 30, 40, 50, 60], yTicks: niceTicks(0, f.iy(f.T), 5), xLabel: 'minutes after 00:00 GPST (09:00 local)', yFmt: (v) => v.toFixed(0) });
             text(ctx, 'equivalent vertical TEC (TECU)', f.L + 6, f.T + 6, { color: COL.muted, size: 10.5 });
             raw.arcs.forEach((a, n) => {
@@ -185,7 +185,7 @@ export function initRawLab(root) {
         } else if (st.tab === 'smooth') {
             const s = smoothStats();
             const lim = Math.max(1, Math.min(8, s.sdRaw * 4));
-            const f = plotFrame(view, { x0: 0, x1: 60, y0: -lim, y1: lim, pad: { l: 50, r: 16, t: 18, b: 34 } });
+            const f = plotFrame(view, { x0: 0, x1: 60, y0: -lim, y1: lim, pad: { l: 50, r: 16, t: 18, b: 38 } });
             drawAxes(view, f, { xTicks: [0, 10, 20, 30, 40, 50, 60], yTicks: niceTicks(-lim, lim, 4), xLabel: 'minutes after 00:00 GPST', yFmt: (v) => v.toFixed(1) });
             text(ctx, `PRN ${s.arc.prn}: code − carrier − 2I (m)`, f.L + 6, f.T + 6, { color: COL.muted, size: 10.5 });
             const plot = (arr, color, wdt) => {
@@ -208,7 +208,7 @@ export function initRawLab(root) {
             const lim = Math.max(10, Math.min(500, Math.max(...all) * 1.15));
             const rowH = (h - 30) / 3;
             [['East', COL.blue], ['North', COL.green], ['Up', COL.yel]].forEach(([lab, c], k) => {
-                const f = plotFrame(view, { x0: 0, x1: 60, y0: -lim, y1: lim, pad: { l: 54, r: 14, t: 10 + k * rowH, b: h - (10 + (k + 1) * rowH) + (k === 2 ? 20 : 8) } });
+                const f = plotFrame(view, { x0: 0, x1: 60, y0: -lim, y1: lim, pad: { l: 54, r: 14, t: 10 + k * rowH, b: h - (10 + (k + 1) * rowH) + (k === 2 ? 28 : 8) } });
                 drawAxes(view, f, { xTicks: k === 2 ? [0, 10, 20, 30, 40, 50, 60] : [], yTicks: niceTicks(-lim, lim, 2), xLabel: k === 2 ? 'minutes after 00:00 GPST' : null, yFmt: (v) => v.toFixed(0) });
                 text(ctx, `${lab} velocity (mm/s)`, f.L + 6, f.T + 8, { color: c, size: 11, weight: 600 });
                 const plot = (rows, color, wdt) => {

@@ -27,6 +27,23 @@ export function initHero(root) {
     controls.maxDistance = 30;
     controls.enableZoom = true;
     controls.zoomToCursor = false;
+    // On touch screens the globe would swallow every swipe, so rotation is opt-in there.
+    const coarse = window.matchMedia('(pointer: coarse)').matches;
+    if (coarse) {
+        controls.enabled = false;
+        renderer.domElement.style.touchAction = 'pan-y';
+        const tog = document.createElement('button');
+        tog.type = 'button';
+        tog.className = 'rotate-toggle';
+        const paint = () => { tog.innerHTML = controls.enabled ? '<iconify-icon icon="mdi:check"></iconify-icon> Done' : '<iconify-icon icon="mdi:rotate-3d-variant"></iconify-icon> Rotate'; tog.classList.toggle('on', controls.enabled); };
+        tog.addEventListener('click', () => {
+            controls.enabled = !controls.enabled;
+            renderer.domElement.style.touchAction = controls.enabled ? 'none' : 'pan-y';
+            paint();
+        });
+        paint();
+        host.appendChild(tog);
+    }
 
     scene.add(makeStarfield(THREE, 1400, 300));
     scene.add(new THREE.AmbientLight(0xffffff, 0.35));

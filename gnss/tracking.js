@@ -82,7 +82,7 @@ export function initDLL(root, report = () => {}) {
         const chip = SIGNALS[st.sig].chip;
         const delay = st.delayM / chip;
         const phi = st.phi * Math.PI / 180;
-        const padA = narrow ? { l: 44, r: 14, t: 18, b: h / 2 + 22 } : { l: 44, r: w / 2 + 10, t: 18, b: 34 };
+        const padA = narrow ? { l: 44, r: 14, t: 18, b: h / 2 + 30 } : { l: 44, r: w / 2 + 10, t: 18, b: 38 };
         const f = plotFrame(view, { x0: -1.5, x1: 2.5, y0: -0.95, y1: 1.6, pad: padA });
         drawAxes(view, f, { xTicks: [-1, 0, 1, 2], yTicks: [-0.5, 0, 0.5, 1, 1.5], xLabel: 'replica offset (chips)', yFmt: (v) => v.toFixed(1) });
 
@@ -112,7 +112,7 @@ export function initDLL(root, report = () => {}) {
 
         // Envelope
         const maxB = Math.max(2, ...env.map((e) => Math.max(Math.abs(e[1]), Math.abs(e[2])))) * 1.15;
-        const padB = narrow ? { l: 52, r: 14, t: h / 2 + 18, b: 34 } : { l: w / 2 + 48, r: 14, t: 18, b: 34 };
+        const padB = narrow ? { l: 52, r: 14, t: h / 2 + 22, b: 38 } : { l: w / 2 + 48, r: 14, t: 18, b: 38 };
         const g = plotFrame(view, { x0: 0, x1: 450, y0: -maxB, y1: maxB, pad: padB });
         drawAxes(view, g, { xTicks: [0, 100, 200, 300, 400], yTicks: niceTicks(-maxB, maxB, 4), xLabel: 'excess path delay (m)', yFmt: (v) => v.toFixed(0) });
         text(ctx, 'pseudorange bias (m)', g.L + 6, g.T + 6, { color: C.muted, size: 10.5 });
@@ -262,7 +262,7 @@ export function initPLL(root, report = () => {}) {
         else text(ctx, 'locked ✓', top.R - 6, top.T + 8, { color: C.green, size: 12, align: 'right', weight: 700 });
 
         const amax = Math.max(1, st.accG) * 1.2;
-        const bot = plotFrame(view, { x0: 0, x1: 12, y0: -0.1 * amax, y1: amax, pad: { l: 48, r: 14, t: h * 0.72 + 6, b: 30 } });
+        const bot = plotFrame(view, { x0: 0, x1: 12, y0: -0.1 * amax, y1: amax, pad: { l: 48, r: 14, t: h * 0.72 + 6, b: 38 } });
         drawAxes(view, bot, { xTicks: [0, 2, 4, 6, 8, 10, 12], yTicks: niceTicks(0, amax, 2), xLabel: 'time (s)', yFmt: (v) => `${v}g` });
         ctx.strokeStyle = C.blue; ctx.lineWidth = 1.6;
         ctx.beginPath();
