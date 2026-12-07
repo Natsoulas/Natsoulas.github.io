@@ -1,78 +1,72 @@
-document.addEventListener('DOMContentLoaded', function() {
-    // Work item toggle functionality
-    const workItems = document.querySelectorAll('.work-list .work-item');
-    workItems.forEach(item => {
-        const header = item.querySelector('.work-item-header');
-        header.addEventListener('click', () => {
-            item.classList.toggle('active');
+document.addEventListener('DOMContentLoaded', function () {
+    // Experience accordion
+    document.querySelectorAll('.work-list .work-item').forEach(function (item) {
+        var header = item.querySelector('.work-item-header');
+        header.addEventListener('click', function () {
+            var open = item.classList.toggle('active');
+            header.setAttribute('aria-expanded', open ? 'true' : 'false');
         });
     });
 
-    // Command menu functionality
-    const commandMenu = document.getElementById('command-menu');
-    const searchInput = commandMenu.querySelector('input');
+    // Command menu (Cmd/Ctrl + J)
+    var commandMenu = document.getElementById('command-menu');
+    if (!commandMenu) return;
+    var backdrop = document.getElementById('command-backdrop');
+    var searchInput = commandMenu.querySelector('input');
+    var menuItems = commandMenu.querySelectorAll('.menu-item');
 
-    // Toggle command menu on Cmd+J or Ctrl+J
-    document.addEventListener('keydown', function(event) {
-        if (event.key === 'j' && (event.metaKey || event.ctrlKey)) {
-            event.preventDefault();
-            commandMenu.classList.toggle('hidden');
-            if (!commandMenu.classList.contains('hidden')) {
-                searchInput.focus();
-            }
-        }
-    });
-
-    // Close menu when clicking the close button
-    const closeButton = commandMenu.querySelector('.close-button');
-    closeButton.addEventListener('click', function() {
+    function openMenu() {
+        commandMenu.classList.remove('hidden');
+        if (backdrop) backdrop.classList.remove('hidden');
+        searchInput.value = '';
+        filter('');
+        searchInput.focus();
+    }
+    function closeMenu() {
         commandMenu.classList.add('hidden');
-    });
-
-    // Close menu when clicking outside
-    document.addEventListener('click', function(event) {
-        if (!commandMenu.contains(event.target) && !commandMenu.classList.contains('hidden')) {
-            commandMenu.classList.add('hidden');
-        }
-    });
-
-    // Handle menu item clicks
-    const menuItems = commandMenu.querySelectorAll('.menu-item');
-    menuItems.forEach(item => {
-        item.addEventListener('click', function(e) {
-            if (this.dataset.action === 'print') {
-                e.preventDefault();
-                window.print();
-            }
-            commandMenu.classList.add('hidden');
-        });
-    });
-
-    // Search functionality
-    searchInput.addEventListener('input', function() {
-        const filter = this.value.toLowerCase();
-        menuItems.forEach(item => {
-            const text = item.textContent.toLowerCase();
-            const section = item.closest('.section');
-            if (text.includes(filter)) {
-                item.style.display = '';
-                section.style.display = '';
-            } else {
-                item.style.display = 'none';
-                if ([...section.querySelectorAll('.menu-item')].every(i => i.style.display === 'none')) {
-                    section.style.display = 'none';
-                }
-            }
-        });
-    });
-
-    // Email functionality
-    const emailLink = document.querySelector('a[aria-label="Email"]');
-    if (emailLink) {
-        emailLink.addEventListener('click', function(e) {
-            e.preventDefault();
-            const email = 'your.email' + '@' + 'example.com'; // Replace with your actual email
-            window.location.href = 'mailto:' + email;
+        if (backdrop) backdrop.classList.add('hidden');
+    }
+    function filter(q) {
+        q = q.toLowerCase();
+        commandMenu.querySelectorAll('.menu-section').forEach(function (section) {
+            var any = false;
+            section.querySelectorAll('.menu-item').forEach(function (item) {
+                var match = item.textContent.toLowerCase().indexOf(q) !== -1;
+                item.style.display = match ? '' : 'none';
+                if (match) any = true;
+            });
+            section.style.display = any ? '' : 'none';
         });
     }
+
+    document.addEventListener('keydown', function (e) {
+        if (e.key.toLowerCase() === 'j' && (e.metaKey || e.ctrlKey)) {
+            e.preventDefault();
+            commandMenu.classList.contains('hidden') ? openMenu() : closeMenu();
+        } else if (e.key === 'Escape') {
+            closeMenu();
+        }
+    });
+    commandMenu.querySelector('.close-button').addEventListener('click', closeMenu);
+    if (backdrop) backdrop.addEventListener('click', closeMenu);
+
+    menuItems.forEach(function (item) {
+        item.addEventListener('click', function (e) {
+            var action = this.dataset.action;
+            if (action === 'print') {
+                e.preventDefault();
+                closeMenu();
+                window.print();
+                return;
+            }
+            if (action === 'theme') {
+                e.preventDefault();
+                var toggle = document.querySelector('.theme-toggle');
+                if (toggle) toggle.click();
+            }
+            closeMenu();
+        });
+    });
+
+    searchInput.addEventListener('input', function () { filter(this.value); });
 });

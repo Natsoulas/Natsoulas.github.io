@@ -201,31 +201,6 @@ function startVisualization() {
         // Set up MutationObserver to detect DOM changes and resize accordingly
         const container = document.querySelector('.visualization-container');
         if (container) {
-            console.log("Setting up MutationObserver for container size changes");
-            const observer = new MutationObserver((mutations) => {
-                let shouldResize = false;
-                mutations.forEach((mutation) => {
-                    if (mutation.type === 'attributes' && 
-                       (mutation.attributeName === 'style' || 
-                        mutation.attributeName === 'class')) {
-                        shouldResize = true;
-                    }
-                });
-                
-                if (shouldResize) {
-                    console.log("Container attributes changed, resizing visualization");
-                    resizeVisualization();
-                    // Force render after resize
-                    if (renderer && scene && camera) renderer.render(scene, camera);
-                }
-            });
-            
-            observer.observe(container, { 
-                attributes: true,
-                childList: false,
-                subtree: false
-            });
-            
             // Also use ResizeObserver if available
             if (window.ResizeObserver) {
                 console.log("Setting up ResizeObserver");
@@ -235,7 +210,7 @@ function startVisualization() {
                     // Force render after resize
                     if (renderer && scene && camera) renderer.render(scene, camera);
                 });
-                resizeObserver.observe(container);
+                resizeObserver.observe(document.getElementById('attitude-visualization'));
             }
         }
         
@@ -282,14 +257,12 @@ function init(){
             width = windowWidth - 40; // Almost full width on mobile
         }
         width = Math.max(width, 400); // Minimum width of 400px
-        container.style.width = `${width}px`;
         console.log("Applied fallback width:", width);
     }
     
     if (height <= 0) {
         // Calculate appropriate height based on window height
         height = Math.max(window.innerHeight * 0.6, 400); 
-        container.style.height = `${height}px`;
         console.log("Applied fallback height:", height);
     }
     
@@ -508,7 +481,7 @@ function createSputnik(){
     
     // X-axis (red) - forward
     const xAxisGeom = new THREE.CylinderGeometry(axisRadius, axisRadius, axisLength, 8);
-    const xAxisMat = new THREE.MeshBasicMaterial({color: 0xff0000});
+    const xAxisMat = new THREE.MeshBasicMaterial({color: 0xff453a});
     const xAxis = new THREE.Mesh(xAxisGeom, xAxisMat);
     xAxis.position.set(axisLength/2, 0, 0);
     xAxis.rotation.z = Math.PI/2;
@@ -516,14 +489,14 @@ function createSputnik(){
     
     // Y-axis (green) - up
     const yAxisGeom = new THREE.CylinderGeometry(axisRadius, axisRadius, axisLength, 8);
-    const yAxisMat = new THREE.MeshBasicMaterial({color: 0x00ff00});
+    const yAxisMat = new THREE.MeshBasicMaterial({color: 0x32d74b});
     const yAxis = new THREE.Mesh(yAxisGeom, yAxisMat);
     yAxis.position.set(0, axisLength/2, 0);
     satellite.add(yAxis);
     
     // Z-axis (blue) - right
     const zAxisGeom = new THREE.CylinderGeometry(axisRadius, axisRadius, axisLength, 8);
-    const zAxisMat = new THREE.MeshBasicMaterial({color: 0x0000ff});
+    const zAxisMat = new THREE.MeshBasicMaterial({color: 0x0a84ff});
     const zAxis = new THREE.Mesh(zAxisGeom, zAxisMat);
     zAxis.position.set(0, 0, axisLength/2);
     zAxis.rotation.x = Math.PI/2;
@@ -531,17 +504,17 @@ function createSputnik(){
     
     // Add axis labels
     // X-axis label (red)
-    const xLabel = createTextSprite("X", "#ff0000");
+    const xLabel = createTextSprite("X", "#ff453a");
     xLabel.position.set(axisLength + 1.2, 0, 0);
     satellite.add(xLabel);
     
     // Y-axis label (green)
-    const yLabel = createTextSprite("Y", "#00ff00");
+    const yLabel = createTextSprite("Y", "#32d74b");
     yLabel.position.set(0, axisLength + 1.2, 0);
     satellite.add(yLabel);
     
     // Z-axis label (blue)
-    const zLabel = createTextSprite("Z", "#0000ff");
+    const zLabel = createTextSprite("Z", "#0a84ff");
     zLabel.position.set(0, 0, axisLength + 1.2);
     satellite.add(zLabel);
 
@@ -554,9 +527,9 @@ function getUtilityButtonStyles(isSmall = true) {
         flex: '1',
         padding: isSmall ? '4px 6px' : '6px 10px',
         fontSize: isSmall ? '0.7rem' : '0.8rem',
-        backgroundColor: '#e0e0e0',
-        color: '#333333',
-        border: '1px solid #bbbbbb',
+        backgroundColor: 'var(--surface-2)',
+        color: 'var(--text)',
+        border: '1px solid var(--border-strong)',
         borderRadius: '4px',
         cursor: 'pointer',
         margin: '2px',
@@ -594,6 +567,7 @@ function addEventListeners(dom){
         updateDisplaysFromQuaternion(satellite.quaternion);
     });
     window.addEventListener('pointerup', ()=>{isDragging=false;});
+    window.addEventListener('pointercancel', ()=>{isDragging=false;});
 
     // Add buttons to the quaternion section
     const quatSection = document.querySelector('.quat-section');
@@ -665,16 +639,16 @@ function addEventListeners(dom){
     const utilityButtons = document.querySelectorAll('.utility-btn');
     utilityButtons.forEach(button => {
         button.addEventListener('mouseover', () => {
-            button.style.backgroundColor = '#d0d0d0';
+            button.style.backgroundColor = 'var(--surface-3)';
         });
         button.addEventListener('mouseout', () => {
-            button.style.backgroundColor = '#e0e0e0';
+            button.style.backgroundColor = 'var(--surface-2)';
         });
         button.addEventListener('mousedown', () => {
-            button.style.backgroundColor = '#c0c0c0';
+            button.style.backgroundColor = 'var(--border-strong)';
         });
         button.addEventListener('mouseup', () => {
-            button.style.backgroundColor = '#d0d0d0';
+            button.style.backgroundColor = 'var(--surface-3)';
         });
     });
 
@@ -753,10 +727,10 @@ function addEventListeners(dom){
     const dcmRotationDiv = document.createElement('div');
     dcmRotationDiv.className = 'dcm-rotation-options';
     dcmRotationDiv.style.marginTop = '10px';
-    dcmRotationDiv.style.border = '1px solid #ccc';
+    dcmRotationDiv.style.border = '1px solid var(--border)';
     dcmRotationDiv.style.borderRadius = '5px';
     dcmRotationDiv.style.padding = '8px';
-    dcmRotationDiv.style.backgroundColor = '#f9f9f9';
+    dcmRotationDiv.style.backgroundColor = 'var(--surface)';
     
     // Add title for the section
     const rotationTitle = document.createElement('h3');
@@ -847,7 +821,7 @@ function addEventListeners(dom){
     const angularVelocitySection = document.createElement('div');
     angularVelocitySection.className = 'angular-velocity-section';
     angularVelocitySection.style.marginTop = '20px';
-    angularVelocitySection.style.borderTop = '1px solid #ddd';
+    angularVelocitySection.style.borderTop = '1px solid var(--border)';
     angularVelocitySection.style.paddingTop = '10px';
     
     // Add heading
@@ -956,14 +930,14 @@ function addEventListeners(dom){
     startSpinButton.id = 'start-spin';
     startSpinButton.className = 'apply-btn';
     startSpinButton.style.flex = '1';
-    startSpinButton.style.backgroundColor = '#28a745';
+    startSpinButton.style.backgroundColor = '#238636';
     
     const stopSpinButton = document.createElement('button');
     stopSpinButton.textContent = 'Stop Spin';
     stopSpinButton.id = 'stop-spin';
     stopSpinButton.className = 'apply-btn';
     stopSpinButton.style.flex = '1';
-    stopSpinButton.style.backgroundColor = '#dc3545';
+    stopSpinButton.style.backgroundColor = '#c93c37';
     
     spinButtonsContainer.appendChild(startSpinButton);
     spinButtonsContainer.appendChild(stopSpinButton);
@@ -1064,49 +1038,19 @@ function updateDisplaysFromQuaternion(q){
 }
 
 function resizeVisualization(){
-    console.log("Resize called");
-    const container = document.querySelector('.visualization-container');
     const viz = document.getElementById('attitude-visualization');
-    const controls = document.querySelector('.controls-overlay');
-    console.log("Found elements:", container, viz, controls);
-
-    // Get window and parent container dimensions
-    let windowWidth = window.innerWidth;
-    let containerWidth = container.parentElement ? container.parentElement.clientWidth : windowWidth;
-    let width = containerWidth;
-    let height = container.clientHeight;
-    console.log("Initial dimensions:", width, height, "Window width:", windowWidth);
-
-    if(window.innerWidth > 768){
-        // On desktop, make visualization take up more space by using a smaller control panel
-        controls.style.width = '250px';
-        // Calculate width by subtracting the controls panel width
-        width = width - controls.offsetWidth;
-        // Ensure we have a minimum width but also try to fill available space
-        width = Math.max(width, Math.min(800, windowWidth * 0.6));
-    } else {
-        // On mobile, ensure the visualization takes at least 70% of viewport height
-        height = Math.max(window.innerHeight * 0.7, 400);
-    }
-    console.log("Adjusted dimensions:", width, height);
-
-    // Set container to full width
-    container.style.width = '100%';
-    container.style.maxWidth = '1400px'; // Set a max width for very large screens
-    container.style.margin = '0 auto'; // Center the container
-    
-    // Apply dimensions to visualization element
-    viz.style.width = `${width}px`;
-    viz.style.height = `${height}px`;
-    console.log("Set element dimensions");
-
+    if (!viz) return;
+    const width = Math.max(viz.clientWidth, 1);
+    const height = Math.max(viz.clientHeight, 1);
     if(renderer && camera){
-        console.log("Adjusting renderer and camera");
-        renderer.setSize(width, height);
-        camera.aspect = width/height || 1; // Prevent division by zero
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.setSize(width, height, false);
+        renderer.domElement.style.width = '100%';
+        renderer.domElement.style.height = '100%';
+        camera.aspect = width/height || 1;
+        // Pull the camera back on narrow screens so the whole model stays in view
+        camera.position.setLength(width < height ? 6 * Math.min(1.6, height / width) : 6);
         camera.updateProjectionMatrix();
-        
-        // Force a render to update the view
         renderer.render(scene, camera);
     }
 }
@@ -1223,19 +1167,21 @@ function showLoading() {
 
 // Utility function to give feedback when values are applied
 function showFeedback(message, targetId) {
-    const targetElement = document.getElementById(targetId);
+    const targetElement = typeof targetId === 'string' ? document.getElementById(targetId) : targetId;
     if (!targetElement) return;
     
     // Create feedback element
     const feedback = document.createElement('div');
     feedback.textContent = message;
-    feedback.style.position = 'absolute';
-    feedback.style.color = '#00aa00';
+    feedback.style.position = 'fixed';
+    feedback.style.color = 'var(--success)';
     feedback.style.fontSize = '12px';
     feedback.style.fontWeight = 'bold';
     feedback.style.padding = '2px 5px';
     feedback.style.borderRadius = '3px';
-    feedback.style.backgroundColor = 'rgba(255,255,255,0.8)';
+    feedback.style.backgroundColor = 'var(--bg-elev)';
+    feedback.style.border = '1px solid var(--border)';
+    feedback.style.zIndex = '2000';
     feedback.style.opacity = '0';
     feedback.style.transition = 'opacity 0.3s ease';
     
@@ -1272,7 +1218,7 @@ function showError(container, errorMessage, canRetry = true) {
             <div style="margin: 15px 0; max-width: 400px;">${errorMessage}</div>
             ${canRetry ? `
                 <button id="retry-visualization" style="padding: 8px 16px; margin-top: 15px; 
-                        background-color: #0071e3; color: white; border: none; 
+                        background-color: #4c8dff; color: white; border: none; 
                         border-radius: 5px; cursor: pointer; font-weight: bold;">
                     Retry Loading
                 </button>
@@ -1417,7 +1363,7 @@ function createScrollIndicator() {
     indicator.style.bottom = '15px';
     indicator.style.right = '50%';
     indicator.style.transform = 'translateX(50%)';
-    indicator.style.backgroundColor = 'rgba(0, 113, 227, 0.9)';
+    indicator.style.backgroundColor = 'var(--accent-strong)';
     indicator.style.color = 'white';
     indicator.style.padding = '8px 12px';
     indicator.style.borderRadius = '20px';

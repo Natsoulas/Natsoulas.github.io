@@ -178,28 +178,26 @@ function createAxis(direction, color, label) {
     return group;
 }
 
+function fitCamera(width, height) {
+    const aspect = width / height || 1;
+    camera.aspect = aspect;
+    // Guarantee ~50° of horizontal view so the orbit fits on narrow/portrait screens.
+    const baseFov = 60;
+    const fitFov = 2 * Math.atan(Math.tan(25 * Math.PI / 180) / aspect) * 180 / Math.PI;
+    camera.fov = Math.min(Math.max(baseFov, fitFov), 100);
+    camera.updateProjectionMatrix();
+}
+
 function resizeVisualization() {
-    const container = document.querySelector('.visualization-container');
     const visualization = document.getElementById('orbit-visualization');
-    const controls = document.querySelector('.controls-overlay');
-
-    let width = container.clientWidth;
-    let height = container.clientHeight;
-
-    if (window.innerWidth > 768) {
-        width -= controls.offsetWidth;
-    } else {
-        height = window.innerHeight * 0.5; // 50vh for mobile
-    }
-
-    visualization.style.width = `${width}px`;
-    visualization.style.height = `${height}px`;
-
-    if (renderer && camera) {
-        renderer.setSize(width, height);
-        camera.aspect = width / height;
-        camera.updateProjectionMatrix();
-    }
+    if (!visualization || !renderer || !camera) return;
+    const width = Math.max(visualization.clientWidth, 1);
+    const height = Math.max(visualization.clientHeight, 1);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(width, height, false);
+    renderer.domElement.style.width = '100%';
+    renderer.domElement.style.height = '100%';
+    fitCamera(width, height);
 }
 
 function addEventListeners() {
@@ -241,10 +239,10 @@ function updateOrbitParams() {
 function updateSliderValues() {
     document.getElementById('semi-major-axis-value').textContent = orbitParams.a.toFixed(1);
     document.getElementById('eccentricity-value').textContent = orbitParams.e.toFixed(2);
-    document.getElementById('inclination-value').textContent = (orbitParams.i * 180 / Math.PI).toFixed(2);
-    document.getElementById('raan-value').textContent = (orbitParams.raan * 180 / Math.PI).toFixed(2);
-    document.getElementById('arg-periapsis-value').textContent = (orbitParams.w * 180 / Math.PI).toFixed(2);
-    document.getElementById('true-anomaly-value').textContent = (orbitParams.nu * 180 / Math.PI).toFixed(2);
+    document.getElementById('inclination-value').textContent = (orbitParams.i * 180 / Math.PI).toFixed(0) + '°';
+    document.getElementById('raan-value').textContent = (orbitParams.raan * 180 / Math.PI).toFixed(0) + '°';
+    document.getElementById('arg-periapsis-value').textContent = (orbitParams.w * 180 / Math.PI).toFixed(0) + '°';
+    document.getElementById('true-anomaly-value').textContent = (orbitParams.nu * 180 / Math.PI).toFixed(0) + '°';
 }
 
 function updateOrbit() {
@@ -462,8 +460,8 @@ function updateCameraPosition() {
         camera.position.z = radius * Math.cos(cameraAngleVertical) * Math.sin(cameraAngleHorizontal);
         camera.lookAt(scene.position);
 
-        document.getElementById('horizontal-angle-value').textContent = (cameraAngleHorizontal * 180 / Math.PI).toFixed(0);
-        document.getElementById('vertical-angle-value').textContent = (cameraAngleVertical * 180 / Math.PI).toFixed(0);
+        document.getElementById('horizontal-angle-value').textContent = (cameraAngleHorizontal * 180 / Math.PI).toFixed(0) + '°';
+        document.getElementById('vertical-angle-value').textContent = (cameraAngleVertical * 180 / Math.PI).toFixed(0) + '°';
     }
 }
 
@@ -521,28 +519,11 @@ function animate() {
     renderer.render(scene, camera);
 }
 
-// Add this to your existing JavaScript code
-
-function onWindowResize() {
-    if (camera && renderer) {
-        const visualizationElement = document.getElementById('orbit-visualization');
-        const width = visualizationElement.clientWidth;
-        const height = visualizationElement.clientHeight;
-
-        camera.aspect = width / height;
-        camera.updateProjectionMatrix();
-        renderer.setSize(width, height);
-    }
+if (window.ResizeObserver) {
+    const ro = new ResizeObserver(() => resizeVisualization());
+    const el = document.getElementById('orbit-visualization');
+    if (el) ro.observe(el);
 }
 
-window.addEventListener('resize', onWindowResize, false);
-
-// Also, make sure to call this function after initializing your Three.js scene
-onWindowResize();
-
-// Call resizeVisualization on window resize
-window.addEventListener('resize', resizeVisualization);
-
-// Call resizeVisualization after initialization
 init();
 resizeVisualization();

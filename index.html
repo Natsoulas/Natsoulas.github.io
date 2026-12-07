@@ -1,310 +1,351 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Niko Natsoulas</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Niko Natsoulas — GNC &amp; Modeling, Simulation and Analysis Engineer</title>
+    <meta name="description" content="Niko Natsoulas — GNC and Modeling, Simulation &amp; Analysis engineer. Spacecraft dynamics, flight software, trajectory optimization and simulation.">
+    <meta name="theme-color" content="#0a0c10">
+    <link rel="canonical" href="https://nicholasnatsoulas.com/">
+    <link rel="icon" href="images/favicon.ico" type="image/x-icon">
+    <script src="theme.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
     <script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
-    <link rel="icon" href="images/favicon.ico" type="image/x-icon">
-    <link rel="canonical" href="https://nicholasnatsoulas.com/">
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-SMHMGJKP9F"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-SMHMGJKP9F');
+    </script>
 </head>
-<!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-SMHMGJKP9F"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-
-  gtag('config', 'G-SMHMGJKP9F');
-</script>
 <body>
-    <div class="homepage-container">
-        <header>
-            <div class="header-text">
-                <h1>Niko Natsoulas</h1>
-                <p class="location">
-                    <a href="https://www.google.com/maps/place/Long Beach,+CA" target="_blank" rel="noopener noreferrer">
-                        <i class="fas fa-globe"></i>
-                        Los Angeles, CA
-                    </a>
-                </p>
-                <div class="social-links">
-                    <a href="mailto:nnatsoulas@gmail.com" aria-label="Email">
-                        <iconify-icon icon="mdi:email"></iconify-icon>
-                    </a>
-                    <a href="https://github.com/Natsoulas" aria-label="GitHub">
-                        <iconify-icon icon="mdi:github"></iconify-icon>
-                    </a>
-                    <a href="https://www.linkedin.com/in/nicholasnatsoulas/" aria-label="LinkedIn">
-                        <iconify-icon icon="mdi:linkedin"></iconify-icon>
-                    </a>
-                    <a href="https://www.researchgate.net/profile/Nicholas-Natsoulas" aria-label="ResearchGate">
-                        <iconify-icon icon="simple-icons:researchgate" width="16" height="16"></iconify-icon>
-                    </a>
-                </div>
-                <div class="quick-links">
-                    <a href="orbital-elements.html" class="quick-link" target="_blank" rel="noopener noreferrer">
-                        <iconify-icon icon="mdi:orbit" class="quick-link-icon"></iconify-icon>
-                        Orbital Elements&nbsp;Visualization
-                    </a>
-                    <a href="attitude-dynamics.html" class="quick-link" target="_blank" rel="noopener noreferrer" style="margin-left:6px;">
-                        <iconify-icon icon="mdi:rotate-3d-variant" class="quick-link-icon"></iconify-icon>
-                        Attitude Dynamics&nbsp;Visualization
-                    </a>
-                </div>
+    <nav class="site-nav">
+        <div class="container nav-inner">
+            <a href="index.html" class="brand"><span class="brand-mark">NN</span>Niko Natsoulas</a>
+            <div class="nav-links">
+                <a href="#experience" class="nav-hide-sm">Experience</a>
+                <a href="#interactive" class="nav-hide-sm">Interactive</a>
+                <a href="#projects">Projects</a>
+                <button class="icon-btn theme-toggle" type="button" aria-label="Toggle light/dark theme">
+                    <iconify-icon class="icon-moon" icon="mdi:weather-night"></iconify-icon>
+                    <iconify-icon class="icon-sun" icon="mdi:white-balance-sunny"></iconify-icon>
+                </button>
             </div>
-            <img src="images/profile.webp" alt="Niko Natsoulas" class="profile-image">
-        </header>
-        
-        <main>
-            <section class="bio">
-                <p>I'm currently working as a Modeling, Simulation, and Analysis Engineer in the Flight Engineering group at Anduril. </p>
-                <p>Prior to Anduril I was working as a GNC Engineer at Reflect Orbital and a two GNC internships at Vast Space.</p>
-                <p>I have taken leave from my Masters program at CU Boulder, where I worked in Dr. Schaub's AVS Lab, in order to join industry earlier than I originally planned.</p>
-                <p>During my undergrad at Cornell, I worked at Varda, SpaceX, Blue Origin and NASA doing GNC Engineering internships. </p>
-                <p>My passion lies in helping awesome systems fly!</p>
-                <p>
-                    <span>I'm based out of the LA area for the foreseeable future. Reach out if you want to chat, and you can download my resume</span>
-                    <a href="files/Natsoulas_Nicholas_Resume.pdf" download="Natsoulas_Nicholas_Resume.pdf" target="_blank">here,</a>
-                    <span>or check out my other platforms!</span>
-                </p>
-            </section>
-            
-            <section class="work">
-                <h2>Work</h2>
-                <ul class="work-list">
-                    <li class="work-item">
-                        <div class="work-item-header">
-                            <img src="icons/andurilIcon.jpeg" alt="Anduril">
-                            <div class="work-title">
-                                <span class="company-name">Anduril Industries</span>
-                                <span class="role">MSA Engineer</span>
-                        </div>
-                        <iconify-icon class="dropdown-arrow" icon="mdi:chevron-down"></iconify-icon>
-                    </div>
-                        <div class="work-item-content">
-                            <p>Simulation software development and analysis for dynamical systems.</p>
-                        </div>
-                    </li>
-                    <li class="work-item">
-                        <div class="work-item-header">
-                            <img src="icons/reflectIcon.jpeg" alt="Reflect Orbital">
-                            <div class="work-title">
-                                <span class="company-name">Reflect Orbital</span>
-                                <span class="role">GNC Engineer</span>
-                        </div>
-                        <iconify-icon class="dropdown-arrow" icon="mdi:chevron-down"></iconify-icon>
-                    </div>
-                        <div class="work-item-content">
-                            <p>GNC software, hardware integration, and analysis for Orbital Reflector satellite program.</p>
-                        </div>
-                    </li>
-                    <li class="work-item">
-                        <div class="work-item-header">
-                            <img src="icons/avslabIcon.jpeg" alt="Autonomous Vehicle Systems Lab">
-                            <div class="work-title">
-                                <span class="company-name">Autonomous Vehicle Systems Laboratory</span>
-                                <span class="role">Graduate Research Assistantship</span>
-                        </div>
-                        <iconify-icon class="dropdown-arrow" icon="mdi:chevron-down"></iconify-icon>
-                    </div>
-                        <div class="work-item-content">
-                            <p>Lab that researches spacecraft dynamics, formation flying, attitude control, and astrodynamics/flight simulation software.</p>
-                            <p>I support the Basilisk astrodynamics simulation software development.</p>
-                        </div>
-                    </li>
-                    <li class="work-item">
-                        <div class="work-item-header">
-                            <img src="icons/vastIcon.jpg" alt="VAST">
-                            <div class="work-title">
-                                <span class="company-name">VAST</span>
-                                <span class="role">GNC Engineering Intern</span>
-                        </div>
-                        <iconify-icon class="dropdown-arrow" icon="mdi:chevron-down"></iconify-icon>
-                    </div>
-                        <div class="work-item-content">
-                            <p>Creating the first commercial space station and competing for NASA's CLD contract.</p>
-                            <p>Developed a ton of GNC flight algorithms and flight simulation software in C++.</p>
-                        </div>
-                    </li>
-                    <li class="work-item">
-                        <div class="work-item-header">
-                            <img src="icons/vardaIcon.jpeg" alt="Varda">
-                            <div class="work-title">
-                                <span class="company-name">Varda</span>
-                                <span class="role">GNC Engineering Intern</span>
-                        </div>
-                        <iconify-icon class="dropdown-arrow" icon="mdi:chevron-down"></iconify-icon>
-                    </div>
-                        <div class="work-item-content">
-                            <p>Space Drugs and Weapons technology. Space Cartel???</p>
-                            <p>Reentry trajectory analysis, state estimation, Flight Safety Analysis, flight simulation software development, ground station tracking tooling.</p>
-                        </div>
-                    </li>
-                    <li class="work-item">
-                        <div class="work-item-header">
-                            <img src="icons/spacexIcon.jpeg" alt="SpaceX">
-                            <div class="work-title">
-                                <span class="company-name">SpaceX</span>
-                                <span class="role">GNC Engineering Intern</span>
-                        </div>
-                        <iconify-icon class="dropdown-arrow" icon="mdi:chevron-down"></iconify-icon>
-                    </div>
-                        <div class="work-item-content">
-                            <p>Starlink Collision Avoidance GNC software development.</p>
-                            <p>Developed a cool conjunction screening algorithm, the rest of the work was data visualization.</p>
-                        </div>
-                    </li>
-                    <li class="work-item">
-                        <div class="work-item-header">
-                            <img src="icons/blueoriginIcon.jpeg" alt="Blue Origin">
-                            <div class="work-title">
-                                <span class="company-name">Blue Origin</span>
-                                <span class="role">GNC Engineering Intern</span>
-                        </div>
-                        <iconify-icon class="dropdown-arrow" icon="mdi:chevron-down"></iconify-icon>
-                    </div>
-                        <div class="work-item-content">
-                            <p>Lunar Mk1 Mission Design for Blue Moon lunar lander. </p>
-                            <p>Calendar Sweep Automation software for Trajectory Optimization/Generation.</p>
-                        </div>
-                    </li>
-                </li>
-                <li class="work-item">
-                    <div class="work-item-header">
-                        <img src="icons/nasaIcon.jpeg" alt="NASA">
-                        <div class="work-title">
-                            <span class="company-name">NASA</span>
-                            <span class="role">GNC Engineering Intern</span>
-                    </div>
-                    <iconify-icon class="dropdown-arrow" icon="mdi:chevron-down"></iconify-icon>
-                </div>
-                    <div class="work-item-content">
-                        <p>Attitude Control subsystem design for a massive interplanetary transporter mission design (cough cough Mars).</p>
-                        <p>6-DOF simulation and analysis tool development for RCS thruster sizing and placement.</p>
-                    </div>
-                </li>
-                <li class="work-item">
-                    <div class="work-item-header">
-                        <img src="icons/spacenavIcon.jpg" alt="SpaceNav">
-                        <div class="work-title">
-                            <span class="company-name">SpaceNav</span>
-                            <span class="role">Aerospace Engineer</span>
-                    </div>
-                    <iconify-icon class="dropdown-arrow" icon="mdi:chevron-down"></iconify-icon>
-                </div>
-                    <div class="work-item-content">
-                        <p>Orbit Determination for Space Situational Awareness for Space Safety.</p>
-                        <p>Prediction Accuracy analyses comparing different estimation methods and data sources.</p>
-                    </div>
-                </li>
-                    <!-- Repeat similar structure for other work items -->
-                </ul>
-            </section>
+        </div>
+    </nav>
 
-            <section class="projects">
-                <h2>Projects</h2>
-                <div class="project-item project-item-large">
-                    <img src="images/min_error_trajectory.gif" alt="Rocket Soft-Landing LCVX Solver">
-                    <p>Implementation of Lossless Convexification for Rocket Soft-Landing TrajOpt.</p>
-                    <p>
-                        <a href="https://github.com/Natsoulas/lcvx-pdg" target="_blank" rel="noopener noreferrer" class="underline">GitHub Repo</a>
-                        <a href="files/ASEN_6020_LCVX_Soft_Landing_Project_Natsoulas.pdf" target="_blank" rel="noopener noreferrer" class="underline">project report</a>
+    <main class="container">
+        <header class="hero">
+            <div class="hero-top">
+                <div>
+                    <h1>Niko Natsoulas</h1>
+                    <p class="tagline">GNC &amp; Modeling, Simulation and Analysis Engineer</p>
+                    <p class="location">
+                        <iconify-icon icon="mdi:map-marker-outline"></iconify-icon>
+                        <a href="https://www.google.com/maps/place/Los+Angeles,+CA" target="_blank" rel="noopener noreferrer">Los Angeles, CA</a>
                     </p>
                 </div>
-                <div class="project-grid">
-                    <div class="project-item">
-                        <img src="images/reentry-traj.png" alt="Reentry Trajectory Dashboard">
-                        <p>Low-fidelity, high performance Aerospace 6-DOF flight sim in Rust</p>
-                        <p>
-                            <a href="https://github.com/Kosmos-Industries/KosmOSS" target="_blank" rel="noopener noreferrer" class="underline">GitHub Repo</a>
-                        </p>
-                    </div>
-                    <div class="project-item">
-                        <img src="images/orbital-elements-thumbnail.jpg" alt="Keplerian Orbital Elements Visualization">
-                        <p>Interactive visualization of Keplerian orbital elements for educational purposes.</p>
-                        <p>
-                            <a href="orbital-elements.html" target="_blank" rel="noopener noreferrer" class="underline">View Visualization</a>
-                            <a href="https://github.com/Natsoulas/Natsoulas.github.io/blob/main/orbit-visualization.js" target="_blank" rel="noopener noreferrer" class="underline">GitHub Repo</a>
-                        </p>
-                    </div>
-                    <div class="project-item">
-                        <img src="images/AlphaThumbnail.jpg" alt="Project 1">
-                        <p>
-                            I worked on the design integration and validation of the Attitude Control System for the Alpha CubeSat.
-                        </p>
-                        <p>
-                            <a href="files/Alpha_CubeSat_ACS_Formal_Report.pdf" target="_blank" rel="noopener noreferrer" class="underline">project report</a>
-                        </p>
-                    </div>
-                    <div class="project-item">
-                        <img src="images/espresso_stock_image.jpg" alt="Project 2">
-                        <p>
-                            I designed a PID control system for precise espresso brew temperature control and modded out an actual machine.
-                        </p>
-                        <p>
-                            <a href="https://github.com/Natsoulas/espresso-pid" target="_blank" rel="noopener noreferrer" class="underline">GitHub Repo</a>
-                            <a href="files/Espresso_Controls_Report.pdf" target="_blank" rel="noopener noreferrer" class="underline">project report</a>
-                        </p>
-                    </div>
-                    <div class="project-item">
-                        <img src="images/webdesign.jpg" alt="Project 3">
-                        <p>Wrote this website with HTML, JS, and CSS, and a bit of stealing code here and there. Thanks Matt.
-                            <a href="https://github.com/Natsoulas/Natsoulas.github.io" target="_blank" rel="noopener noreferrer" class="underline">GitHub Repo</a>
-                        </p>
-                    </div>
-                    <div class="project-item">
-                        <img src="images/spiral_rendezvous.png" alt="Project 4">
-                        <p>C++ Satellite 6-DOF flight sim and 3-DOF LQR Rendezvous sim.</p>
-                        <p>
-                            <a href="https://github.com/Natsoulas/SatelliteSim" target="_blank" rel="noopener noreferrer" class="underline">6DOF GitHub Repo</a> <br>
-                            <a href="https://github.com/Natsoulas/lqr_rendezvous" target="_blank" rel="noopener noreferrer" class="underline">3DOF LQR Rendezvous GitHub Repo</a>
-                        </p>
-                    </div>
-                    <div class="project-item">
-                        <img src="images/chemsepmars.png" alt="Project 5">
-                        <p>Big and Nasty NASA Matlab 6DOF flight simulation for RCS thruster placement & sizing.</p>
-                        <p>
-                            <a href="https://github.com/Natsoulas/Interplanetary_Transporter_6DOF" target="_blank" rel="noopener noreferrer" class="underline">GitHub Repo for my Sim</a>
-                            <a href="files/ASCEND-SEP-Chem_paper_2023_v3.pdf" target="_blank" rel="noopener noreferrer" class="underline">Ascend Paper on Overall Mission Design</a>
-                        </p>
-                    </div>
-                    <div class="project-item">
-                        <img src="images/kalman_filter_example.png" alt="Project 6">
-                        <p>Implemented Kalman Filter examples from the KF Made Easy book in python.</p>
-                        <p>
-                            <a href="https://github.com/Natsoulas/Kalman_Filter_Examples" target="_blank" rel="noopener noreferrer" class="underline">GitHub Repo</a>
-                        </p>
-                    </div>
-                    <!-- Add more project items as needed -->
+                <img src="images/profile.webp" alt="Portrait of Niko Natsoulas" class="profile-image" width="96" height="96">
+            </div>
+            <div class="hero-actions">
+                <a class="btn btn-primary" href="files/Natsoulas_Nicholas_Resume.pdf" target="_blank" rel="noopener noreferrer">
+                    <iconify-icon icon="mdi:file-document-outline"></iconify-icon> Resume
+                </a>
+                <div class="social-links">
+                    <a href="mailto:nnatsoulas@gmail.com" aria-label="Email" title="Email">
+                        <iconify-icon icon="mdi:email-outline"></iconify-icon>
+                    </a>
+                    <a href="https://github.com/Natsoulas" aria-label="GitHub" title="GitHub" target="_blank" rel="noopener noreferrer">
+                        <iconify-icon icon="mdi:github"></iconify-icon>
+                    </a>
+                    <a href="https://www.linkedin.com/in/nicholasnatsoulas/" aria-label="LinkedIn" title="LinkedIn" target="_blank" rel="noopener noreferrer">
+                        <iconify-icon icon="mdi:linkedin"></iconify-icon>
+                    </a>
+                    <a href="https://www.researchgate.net/profile/Nicholas-Natsoulas" aria-label="ResearchGate" title="ResearchGate" target="_blank" rel="noopener noreferrer">
+                        <iconify-icon icon="simple-icons:researchgate"></iconify-icon>
+                    </a>
                 </div>
-            </section>
-        </main>
-        
-        <footer>
-            <p>Press <kbd>⌘ J</kbd> to open the search bar.</p>
-        </footer>
-    </div>
-    <div id="command-menu" class="command-menu hidden">
+            </div>
+        </header>
+
+        <section class="section bio" id="about">
+            <h2 class="section-label">About</h2>
+            <p>I'm currently a <strong>Modeling, Simulation, and Analysis Engineer</strong> in the Flight Engineering group at <strong>Anduril</strong>.</p>
+            <p>Before Anduril, I was a GNC Engineer at Reflect Orbital and completed two GNC internships at Vast Space.</p>
+            <p>I have taken leave from my Master's program at CU Boulder, where I worked in Dr. Schaub's AVS Lab, in order to join industry earlier than I originally planned.</p>
+            <p>During my undergrad at Cornell, I worked at Varda, SpaceX, Blue Origin and NASA doing GNC engineering internships.</p>
+            <p>My passion lies in helping awesome systems fly! I'm based in the LA area for the foreseeable future &mdash; reach out if you want to chat, grab my <a href="files/Natsoulas_Nicholas_Resume.pdf" target="_blank" rel="noopener noreferrer">resume</a>, or check out my other platforms.</p>
+        </section>
+
+        <section class="section" id="experience">
+            <h2 class="section-label">Experience</h2>
+            <ul class="work-list">
+                <li class="work-item">
+                    <button class="work-item-header" type="button" aria-expanded="false">
+                        <img src="icons/andurilIcon.jpeg" alt="" loading="lazy">
+                        <span class="work-title"><span class="company-name">Anduril Industries</span><span class="role">MSA Engineer</span></span>
+                        <iconify-icon class="dropdown-arrow" icon="mdi:chevron-down"></iconify-icon>
+                    </button>
+                    <div class="work-item-content"><div>
+                        <p>Simulation software development and analysis for dynamical systems.</p>
+                    </div></div>
+                </li>
+                <li class="work-item">
+                    <button class="work-item-header" type="button" aria-expanded="false">
+                        <img src="icons/reflectIcon.jpeg" alt="" loading="lazy">
+                        <span class="work-title"><span class="company-name">Reflect Orbital</span><span class="role">GNC Engineer</span></span>
+                        <iconify-icon class="dropdown-arrow" icon="mdi:chevron-down"></iconify-icon>
+                    </button>
+                    <div class="work-item-content"><div>
+                        <p>GNC software, hardware integration, and analysis for the Orbital Reflector satellite program.</p>
+                    </div></div>
+                </li>
+                <li class="work-item">
+                    <button class="work-item-header" type="button" aria-expanded="false">
+                        <img src="icons/avslabIcon.jpeg" alt="" loading="lazy">
+                        <span class="work-title"><span class="company-name">Autonomous Vehicle Systems Laboratory</span><span class="role">Graduate Research Assistant</span></span>
+                        <iconify-icon class="dropdown-arrow" icon="mdi:chevron-down"></iconify-icon>
+                    </button>
+                    <div class="work-item-content"><div>
+                        <p>Lab that researches spacecraft dynamics, formation flying, attitude control, and astrodynamics/flight simulation software.</p>
+                        <p>I support the Basilisk astrodynamics simulation software development.</p>
+                    </div></div>
+                </li>
+                <li class="work-item">
+                    <button class="work-item-header" type="button" aria-expanded="false">
+                        <img src="icons/vastIcon.jpg" alt="" loading="lazy">
+                        <span class="work-title"><span class="company-name">Vast</span><span class="role">GNC Engineering Intern</span></span>
+                        <iconify-icon class="dropdown-arrow" icon="mdi:chevron-down"></iconify-icon>
+                    </button>
+                    <div class="work-item-content"><div>
+                        <p>Creating the first commercial space station and competing for NASA's CLD contract.</p>
+                        <p>Developed a ton of GNC flight algorithms and flight simulation software in C++.</p>
+                    </div></div>
+                </li>
+                <li class="work-item">
+                    <button class="work-item-header" type="button" aria-expanded="false">
+                        <img src="icons/vardaIcon.jpeg" alt="" loading="lazy">
+                        <span class="work-title"><span class="company-name">Varda</span><span class="role">GNC Engineering Intern</span></span>
+                        <iconify-icon class="dropdown-arrow" icon="mdi:chevron-down"></iconify-icon>
+                    </button>
+                    <div class="work-item-content"><div>
+                        <p>Space Drugs and Weapons technology. Space Cartel???</p>
+                        <p>Reentry trajectory analysis, state estimation, Flight Safety Analysis, flight simulation software development, ground station tracking tooling.</p>
+                    </div></div>
+                </li>
+                <li class="work-item">
+                    <button class="work-item-header" type="button" aria-expanded="false">
+                        <img src="icons/spacexIcon.jpeg" alt="" loading="lazy">
+                        <span class="work-title"><span class="company-name">SpaceX</span><span class="role">GNC Engineering Intern</span></span>
+                        <iconify-icon class="dropdown-arrow" icon="mdi:chevron-down"></iconify-icon>
+                    </button>
+                    <div class="work-item-content"><div>
+                        <p>Starlink Collision Avoidance GNC software development.</p>
+                        <p>Developed a cool conjunction screening algorithm; the rest of the work was data visualization.</p>
+                    </div></div>
+                </li>
+                <li class="work-item">
+                    <button class="work-item-header" type="button" aria-expanded="false">
+                        <img src="icons/blueoriginIcon.jpeg" alt="" loading="lazy">
+                        <span class="work-title"><span class="company-name">Blue Origin</span><span class="role">GNC Engineering Intern</span></span>
+                        <iconify-icon class="dropdown-arrow" icon="mdi:chevron-down"></iconify-icon>
+                    </button>
+                    <div class="work-item-content"><div>
+                        <p>Lunar Mk1 Mission Design for the Blue Moon lunar lander.</p>
+                        <p>Calendar Sweep Automation software for Trajectory Optimization/Generation.</p>
+                    </div></div>
+                </li>
+                <li class="work-item">
+                    <button class="work-item-header" type="button" aria-expanded="false">
+                        <img src="icons/nasaIcon.jpeg" alt="" loading="lazy">
+                        <span class="work-title"><span class="company-name">NASA</span><span class="role">GNC Engineering Intern</span></span>
+                        <iconify-icon class="dropdown-arrow" icon="mdi:chevron-down"></iconify-icon>
+                    </button>
+                    <div class="work-item-content"><div>
+                        <p>Attitude Control subsystem design for a massive interplanetary transporter mission design (cough cough Mars).</p>
+                        <p>6-DOF simulation and analysis tool development for RCS thruster sizing and placement.</p>
+                    </div></div>
+                </li>
+                <li class="work-item">
+                    <button class="work-item-header" type="button" aria-expanded="false">
+                        <img src="icons/spacenavIcon.jpg" alt="" loading="lazy">
+                        <span class="work-title"><span class="company-name">SpaceNav</span><span class="role">Aerospace Engineer</span></span>
+                        <iconify-icon class="dropdown-arrow" icon="mdi:chevron-down"></iconify-icon>
+                    </button>
+                    <div class="work-item-content"><div>
+                        <p>Orbit Determination for Space Situational Awareness for Space Safety.</p>
+                        <p>Prediction Accuracy analyses comparing different estimation methods and data sources.</p>
+                    </div></div>
+                </li>
+            </ul>
+        </section>
+
+        <section class="section" id="interactive">
+            <h2 class="section-label">Interactive</h2>
+            <div class="feature-grid">
+                <a class="feature-card" href="orbital-elements.html">
+                    <span class="feature-icon"><iconify-icon icon="mdi:orbit"></iconify-icon></span>
+                    <h3>Keplerian Orbital Elements</h3>
+                    <p>Tune a, e, i, &Omega;, &omega; and &nu; and watch the orbit, planes and line of nodes update in 3D.</p>
+                    <iconify-icon class="arrow" icon="mdi:arrow-top-right"></iconify-icon>
+                </a>
+                <a class="feature-card" href="attitude-dynamics.html">
+                    <span class="feature-icon"><iconify-icon icon="mdi:rotate-3d-variant"></iconify-icon></span>
+                    <h3>Attitude Dynamics</h3>
+                    <p>Drag, spin and set Sputnik's attitude with quaternions, DCMs and angular velocity.</p>
+                    <iconify-icon class="arrow" icon="mdi:arrow-top-right"></iconify-icon>
+                </a>
+            </div>
+        </section>
+
+        <section class="section" id="projects">
+            <h2 class="section-label">Projects</h2>
+            <div class="project-grid">
+                <article class="project-item project-item-large">
+                    <div class="project-media"><img src="images/min_error_trajectory.gif" alt="Rocket soft-landing trajectory from the LCVX solver" loading="lazy"></div>
+                    <div class="project-body">
+                        <h3>Lossless Convexification for Powered Descent</h3>
+                        <p>Implementation of Lossless Convexification for rocket soft-landing trajectory optimization.</p>
+                        <div class="tags"><span class="tag">Trajectory optimization</span><span class="tag">Convex optimization</span></div>
+                        <div class="project-links">
+                            <a href="https://github.com/Natsoulas/lcvx-pdg" target="_blank" rel="noopener noreferrer"><iconify-icon icon="mdi:github"></iconify-icon>Repository</a>
+                            <a href="files/ASEN_6020_LCVX_Soft_Landing_Project_Natsoulas.pdf" target="_blank" rel="noopener noreferrer"><iconify-icon icon="mdi:file-pdf-box"></iconify-icon>Project report</a>
+                        </div>
+                    </div>
+                </article>
+                <article class="project-item">
+                    <div class="project-media"><img src="images/reentry-traj.png" alt="Reentry trajectory dashboard" loading="lazy"></div>
+                    <div class="project-body">
+                        <h3>KosmOSS 6-DOF Flight Sim</h3>
+                        <p>Low-fidelity, high-performance aerospace 6-DOF flight sim in Rust.</p>
+                        <div class="tags"><span class="tag">Rust</span><span class="tag">6-DOF</span></div>
+                        <div class="project-links">
+                            <a href="https://github.com/Kosmos-Industries/KosmOSS" target="_blank" rel="noopener noreferrer"><iconify-icon icon="mdi:github"></iconify-icon>Repository</a>
+                        </div>
+                    </div>
+                </article>
+                <article class="project-item">
+                    <div class="project-media"><img src="images/orbital-elements-thumbnail.jpg" alt="Keplerian orbital elements visualization" loading="lazy"></div>
+                    <div class="project-body">
+                        <h3>Orbital Elements Visualization</h3>
+                        <p>Interactive visualization of Keplerian orbital elements for educational purposes.</p>
+                        <div class="tags"><span class="tag">Three.js</span><span class="tag">Astrodynamics</span></div>
+                        <div class="project-links">
+                            <a href="orbital-elements.html"><iconify-icon icon="mdi:play-circle-outline"></iconify-icon>Open visualization</a>
+                            <a href="https://github.com/Natsoulas/Natsoulas.github.io/blob/main/orbit-visualization.js" target="_blank" rel="noopener noreferrer"><iconify-icon icon="mdi:github"></iconify-icon>Source</a>
+                        </div>
+                    </div>
+                </article>
+                <article class="project-item">
+                    <div class="project-media"><img src="images/AlphaThumbnail.jpg" alt="Alpha CubeSat" loading="lazy"></div>
+                    <div class="project-body">
+                        <h3>Alpha CubeSat ACS</h3>
+                        <p>Design, integration and validation of the Attitude Control System for the Alpha CubeSat.</p>
+                        <div class="tags"><span class="tag">Attitude control</span><span class="tag">Hardware</span></div>
+                        <div class="project-links">
+                            <a href="files/Alpha_CubeSat_ACS_Formal_Report.pdf" target="_blank" rel="noopener noreferrer"><iconify-icon icon="mdi:file-pdf-box"></iconify-icon>Project report</a>
+                        </div>
+                    </div>
+                </article>
+                <article class="project-item">
+                    <div class="project-media"><img src="images/espresso_stock_image.jpg" alt="Espresso machine" loading="lazy"></div>
+                    <div class="project-body">
+                        <h3>Espresso PID Control</h3>
+                        <p>Designed a PID control system for precise espresso brew temperature and modded an actual machine.</p>
+                        <div class="tags"><span class="tag">Controls</span><span class="tag">Embedded</span></div>
+                        <div class="project-links">
+                            <a href="https://github.com/Natsoulas/espresso-pid" target="_blank" rel="noopener noreferrer"><iconify-icon icon="mdi:github"></iconify-icon>Repository</a>
+                            <a href="files/Espresso_Controls_Report.pdf" target="_blank" rel="noopener noreferrer"><iconify-icon icon="mdi:file-pdf-box"></iconify-icon>Project report</a>
+                        </div>
+                    </div>
+                </article>
+                <article class="project-item">
+                    <div class="project-media"><img src="images/spiral_rendezvous.png" alt="Spiral rendezvous trajectory" loading="lazy"></div>
+                    <div class="project-body">
+                        <h3>Satellite Sim &amp; LQR Rendezvous</h3>
+                        <p>C++ satellite 6-DOF flight sim and 3-DOF LQR rendezvous sim.</p>
+                        <div class="tags"><span class="tag">C++</span><span class="tag">LQR</span></div>
+                        <div class="project-links">
+                            <a href="https://github.com/Natsoulas/SatelliteSim" target="_blank" rel="noopener noreferrer"><iconify-icon icon="mdi:github"></iconify-icon>6-DOF sim</a>
+                            <a href="https://github.com/Natsoulas/lqr_rendezvous" target="_blank" rel="noopener noreferrer"><iconify-icon icon="mdi:github"></iconify-icon>LQR rendezvous</a>
+                        </div>
+                    </div>
+                </article>
+                <article class="project-item">
+                    <div class="project-media"><img src="images/chemsepmars.png" alt="Interplanetary transporter concept" loading="lazy"></div>
+                    <div class="project-body">
+                        <h3>Interplanetary Transporter 6-DOF</h3>
+                        <p>Big and nasty NASA MATLAB 6-DOF flight simulation for RCS thruster placement &amp; sizing.</p>
+                        <div class="tags"><span class="tag">MATLAB</span><span class="tag">RCS</span></div>
+                        <div class="project-links">
+                            <a href="https://github.com/Natsoulas/Interplanetary_Transporter_6DOF" target="_blank" rel="noopener noreferrer"><iconify-icon icon="mdi:github"></iconify-icon>Repository</a>
+                            <a href="files/ASCEND-SEP-Chem_paper_2023_v3.pdf" target="_blank" rel="noopener noreferrer"><iconify-icon icon="mdi:file-pdf-box"></iconify-icon>ASCEND mission paper</a>
+                        </div>
+                    </div>
+                </article>
+                <article class="project-item">
+                    <div class="project-media"><img src="images/kalman_filter_example.png" alt="Kalman filter example plot" loading="lazy"></div>
+                    <div class="project-body">
+                        <h3>Kalman Filter Examples</h3>
+                        <p>Implemented the Kalman filter examples from the <em>KF Made Easy</em> book in Python.</p>
+                        <div class="tags"><span class="tag">Python</span><span class="tag">Estimation</span></div>
+                        <div class="project-links">
+                            <a href="https://github.com/Natsoulas/Kalman_Filter_Examples" target="_blank" rel="noopener noreferrer"><iconify-icon icon="mdi:github"></iconify-icon>Repository</a>
+                        </div>
+                    </div>
+                </article>
+                <article class="project-item">
+                    <div class="project-media"><img src="images/webdesign.jpg" alt="Website design" loading="lazy"></div>
+                    <div class="project-body">
+                        <h3>This Website</h3>
+                        <p>Written with HTML, JS, and CSS, and a bit of stealing code here and there. Thanks Matt.</p>
+                        <div class="tags"><span class="tag">HTML/CSS/JS</span></div>
+                        <div class="project-links">
+                            <a href="https://github.com/Natsoulas/Natsoulas.github.io" target="_blank" rel="noopener noreferrer"><iconify-icon icon="mdi:github"></iconify-icon>Repository</a>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container footer-inner">
+            <p>&copy; <span id="year">2026</span> Niko Natsoulas</p>
+            <p class="kbd-hint">Press <kbd>⌘</kbd><kbd>J</kbd> for quick links</p>
+        </div>
+    </footer>
+
+    <div class="command-backdrop hidden" id="command-backdrop"></div>
+    <div id="command-menu" class="command-menu hidden" role="dialog" aria-label="Quick links">
         <div class="search-container">
-            <span class="search-icon">
-                <iconify-icon icon="mdi:magnify"></iconify-icon>
-            </span>
-            <input type="text" placeholder="Type a command or search...">
-            <button class="close-button">×</button>
+            <span class="search-icon"><iconify-icon icon="mdi:magnify"></iconify-icon></span>
+            <input type="text" placeholder="Type a command or search..." aria-label="Search">
+            <button class="close-button" type="button" aria-label="Close">×</button>
         </div>
         <div class="menu-content">
-            <div class="section">
+            <div class="menu-section">
                 <div class="section-title">Actions</div>
+                <a href="#" class="menu-item" data-action="theme">Toggle light / dark theme</a>
                 <a href="#" class="menu-item" data-action="print">Print</a>
+                <a href="files/Natsoulas_Nicholas_Resume.pdf" class="menu-item" target="_blank" rel="noopener noreferrer">Resume (PDF)</a>
             </div>
-            <div class="section">
+            <div class="menu-section">
+                <div class="section-title">Pages</div>
+                <a href="orbital-elements.html" class="menu-item">Orbital Elements Visualization</a>
+                <a href="attitude-dynamics.html" class="menu-item">Attitude Dynamics Visualization</a>
+            </div>
+            <div class="menu-section">
                 <div class="section-title">Links</div>
                 <a href="https://github.com/Natsoulas" class="menu-item">GitHub</a>
                 <a href="https://www.linkedin.com/in/nicholasnatsoulas/" class="menu-item">LinkedIn</a>
                 <a href="https://www.researchgate.net/profile/Nicholas-Natsoulas" class="menu-item">ResearchGate</a>
+                <a href="mailto:nnatsoulas@gmail.com" class="menu-item">Email</a>
             </div>
         </div>
     </div>

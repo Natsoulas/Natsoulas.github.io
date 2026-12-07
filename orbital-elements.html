@@ -1,313 +1,127 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Keplerian Orbital Elements - Niko Natsoulas</title>
-    <link rel="stylesheet" href="style.css">
-    <script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
-    <link rel="icon" href="images/favicon.ico" type="image/x-icon">
-    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Keplerian Orbital Elements — Niko Natsoulas</title>
+    <meta name="description" content="Interactive 3D visualization of the six Keplerian orbital elements.">
+    <meta name="theme-color" content="#0a0c10">
     <link rel="canonical" href="https://nicholasnatsoulas.com/orbital-elements.html">
-    <style>
-        .element-explanations {
-            margin-top: 3rem;
-            padding: 2rem;
-            background-color: #f5f5f7;
-            border-radius: 18px;
-        }
-        
-        .element-explanations h2 {
-            font-size: 2rem;
-            font-weight: 600;
-            margin-bottom: 1.5rem;
-            color: #1d1d1f;
-        }
-        
-        .explanation-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 1.5rem;
-        }
-        
-        .explanation-item {
-            background-color: #ffffff;
-            border-radius: 12px;
-            padding: 1.5rem;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
-        }
-        
-        .explanation-item:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
-        }
-        
-        .explanation-item h3 {
-            font-size: 1.1rem;
-            font-weight: 600;
-            margin-bottom: 0.5rem;
-            color: #1d1d1f;
-        }
-        
-        .explanation-item p {
-            font-size: 0.9rem;
-            color: #515154;
-            line-height: 1.4;
-        }
-        
-        @media (max-width: 768px) {
-            .element-explanations {
-                padding: 1.5rem;
-            }
-        
-            .explanation-grid {
-                grid-template-columns: 1fr;
-            }
-        }
-        
-        .equation {
-            overflow-x: auto;
-            padding: 10px 0;
-        }
-        
-        .header-container {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 5px 20px; /* Reduced padding */
-            background-color: #f5f5f7;
-            width: 100%;
-            box-sizing: border-box;
-            position: sticky;
-            top: 0;
-            z-index: 1000;
-        }
-        .header-left {
-            display: flex;
-            align-items: center;
-        }
-        .header-name {
-            font-size: 20px;
-            font-weight: 500;
-            color: #1d1d1f;
-            margin-right: 20px;
-        }
-        .home-button {
-            padding: 8px 16px;
-            background-color: #0071e3;
-            color: #ffffff;
-            text-decoration: none;
-            border-radius: 18px;
-            font-size: 14px;
-            font-weight: 400;
-            transition: background-color 0.3s ease;
-        }
-        .home-button:hover {
-            background-color: #0077ed;
-        }
-        .header-title {
-            text-align: center;
-            padding: 10px 20px; /* Reduced padding */
-        }
-        .page-title {
-            font-size: 28px; /* Reduced font size */
-            font-weight: 700;
-            color: #1d1d1f;
-            margin-bottom: 0; /* Removed bottom margin */
-        }
-        .page-subtitle {
-            font-size: 16px; /* Reduced font size */
-            font-weight: 400;
-            color: #86868b;
-            max-width: 600px;
-            margin: 5px auto 0; /* Adjusted margin */
-        }
-    </style>
+    <link rel="icon" href="images/favicon.ico" type="image/x-icon">
+    <script src="theme.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+    <script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"></script>
+    <script>
+      window.MathJax = { chtml: { scale: 0.95 } };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-SMHMGJKP9F"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-SMHMGJKP9F');
+    </script>
 </head>
-<!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-SMHMGJKP9F"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-
-  gtag('config', 'G-SMHMGJKP9F');
-</script>
 <body>
-    <div class="orbital-page-container">
-        <header class="header-container">
-            <div class="header-left">
-                <span class="header-name">Niko Natsoulas</span>
-                <a href="index.html" class="home-button">Home</a>
+    <nav class="site-nav">
+        <div class="container-wide nav-inner">
+            <a href="index.html" class="brand"><span class="brand-mark">NN</span>Niko Natsoulas</a>
+            <div class="nav-links">
+                <a href="orbital-elements.html" class="nav-hide-sm" aria-current="page">Orbits</a>
+                <a href="attitude-dynamics.html" class="nav-hide-sm">Attitude</a>
+                <a href="index.html">Home</a>
+                <button class="icon-btn theme-toggle" type="button" aria-label="Toggle light/dark theme">
+                    <iconify-icon class="icon-moon" icon="mdi:weather-night"></iconify-icon>
+                    <iconify-icon class="icon-sun" icon="mdi:white-balance-sunny"></iconify-icon>
+                </button>
             </div>
-            <div class="header-title">
-                <h1 class="page-title">Keplerian Orbital Elements</h1>
-                <p class="page-subtitle">Interactive visualization of orbital elements</p>
-            </div>
-            <div class="header-right">
-                <!-- Add any right-aligned content if needed -->
-            </div>
+        </div>
+    </nav>
+
+    <main class="container-wide">
+        <header class="page-header">
+            <p class="eyebrow">Interactive · Astrodynamics</p>
+            <h1 class="page-title">Keplerian Orbital Elements</h1>
+            <p class="page-subtitle">Adjust the six classical elements and watch the orbit, reference plane, orbital plane and line of nodes respond in 3D.</p>
         </header>
-        
-        <main>
-            <style>
-                .orbital-page-container {
-                    display: flex;
-                    flex-direction: column;
-                    align-items: center;
-                    width: 100%;
-                    max-width: none;
-                    margin: 0;
-                    padding: 0;
-                }
 
-                .orbital-page-container .header-container {
-                    width: 100%;
-                    max-width: 1200px;
-                    margin: 0 auto;
-                    display: flex;
-                    justify-content: space-between;
-                    align-items: center;
-                    padding: 5px 20px;
-                    background-color: #f5f5f7;
-                    box-sizing: border-box;
-                }
-
-                .orbital-elements {
-                    width: 100%;
-                    max-width: 1200px;
-                    margin: 10px auto;
-                    padding: 0 20px;
-                    box-sizing: border-box;
-                    display: flex;
-                    justify-content: center;
-                }
-
-                .visualization-container {
-                    display: flex;
-                    width: 100%;
-                    height: calc(80vh - 100px);
-                    background-color: #f0f0f0;
-                    overflow: hidden;
-                    border-radius: 10px;
-                    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
-                }
-
-                #orbit-visualization {
-                    flex: 1;
-                    height: 100%;
-                }
-
-                .controls-overlay {
-                    width: 300px;
-                    height: 100%;
-                    background-color: rgba(255, 255, 255, 0.9);
-                    padding: 0.5rem;
-                    overflow-y: auto;
-                    display: flex;
-                    flex-direction: column;
-                    box-shadow: -2px 0 10px rgba(0, 0, 0, 0.1);
-                    box-sizing: border-box;
-                }
-
-                .view-controls, .orbital-controls {
-                    margin-bottom: 0.25rem;
-                }
-
-                .view-controls h3, .orbital-controls h3 {
-                    font-size: 0.8rem;
-                }
-
-                /* Media query for mobile devices */
-                @media (max-width: 768px) {
-                    .orbital-elements {
-                        padding: 0 10px;
-                    }
-
-                    .visualization-container {
-                        flex-direction: column;
-                        height: auto;
-                    }
-
-                    #orbit-visualization {
-                        height: 50vh;
-                    }
-
-                    .controls-overlay {
-                        width: 100%;
-                        height: auto;
-                        box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.1);
-                    }
-                }
-            </style>
-            <section class="orbital-elements">
-                <div class="visualization-container">
-                    <div id="orbit-visualization"></div>
-                    <div class="controls-overlay">
-                        <div class="view-controls">
-                            <h3>View Controls</h3>
-                            <div class="autopan-toggle">
-                                <input type="checkbox" id="autopan-toggle" checked>
-                                <label for="autopan-toggle">Autopan</label>
-                            </div>
+        <section class="lab" aria-label="Orbital elements visualization">
+            <div id="orbit-visualization" class="lab-viewport"></div>
+            <div class="controls-overlay">
+                <div class="controls-columns">
+                    <div class="view-controls">
+                        <h3>View</h3>
+                        <label class="toggle-row" for="autopan-toggle">
+                            <input type="checkbox" id="autopan-toggle" checked>
+                            Auto-pan camera
+                        </label>
                             <div class="slider-group">
-                                <label for="horizontal-angle">Horizontal Angle</label>
+                                <label for="horizontal-angle">Horizontal angle</label>
                                 <input type="range" id="horizontal-angle" min="-180" max="180" value="0">
                                 <span class="slider-value" id="horizontal-angle-value">0°</span>
                             </div>
                             <div class="slider-group">
-                                <label for="vertical-angle">Vertical Angle</label>
+                                <label for="vertical-angle">Vertical angle</label>
                                 <input type="range" id="vertical-angle" min="-180" max="180" value="0">
                                 <span class="slider-value" id="vertical-angle-value">0°</span>
                             </div>
-                        </div>
-                        <div class="orbital-controls">
-                            <h3>Orbital Elements</h3>
+                    </div>
+                    <div class="orbital-controls">
+                        <h3>Orbital elements</h3>
                             <div class="slider-group">
-                                <label for="semi-major-axis">Semi-major axis (a) [AU]</label>
+                                <label for="semi-major-axis">Semi-major axis a [AU]</label>
                                 <input type="range" id="semi-major-axis" min="1" max="10" step="0.1" value="5">
                                 <span class="slider-value" id="semi-major-axis-value">5.0</span>
                             </div>
                             <div class="slider-group">
-                                <label for="eccentricity">Eccentricity (e)</label>
+                                <label for="eccentricity">Eccentricity e</label>
                                 <input type="range" id="eccentricity" min="0" max="0.99" step="0.01" value="0">
                                 <span class="slider-value" id="eccentricity-value">0.00</span>
                             </div>
                             <div class="slider-group">
-                                <label for="inclination">Inclination (i) [°]</label>
+                                <label for="inclination">Inclination i [°]</label>
                                 <input type="range" id="inclination" min="0" max="180" step="1" value="0">
                                 <span class="slider-value" id="inclination-value">0°</span>
                             </div>
                             <div class="slider-group">
-                                <label for="raan">Right Ascension of Ascending Node (Ω) [°]</label>
+                                <label for="raan">RAAN Ω [°]</label>
                                 <input type="range" id="raan" min="0" max="360" step="1" value="0">
                                 <span class="slider-value" id="raan-value">0°</span>
                             </div>
                             <div class="slider-group">
-                                <label for="arg-periapsis">Argument of Periapsis (ω) [°]</label>
+                                <label for="arg-periapsis">Argument of periapsis ω [°]</label>
                                 <input type="range" id="arg-periapsis" min="0" max="360" step="1" value="0">
                                 <span class="slider-value" id="arg-periapsis-value">0°</span>
                             </div>
                             <div class="slider-group">
-                                <label for="true-anomaly">True Anomaly (ν) [°]</label>
+                                <label for="true-anomaly">True anomaly ν [°]</label>
                                 <input type="range" id="true-anomaly" min="0" max="360" step="1" value="0">
                                 <span class="slider-value" id="true-anomaly-value">0°</span>
                             </div>
-                        </div>
                     </div>
                 </div>
-            </section>
-            
-            <div class="scroll-prompt">
-                <p>Scroll down for explanations of the Keplerian Orbital Elements Framework <i class="fas fa-arrow-down"></i></p>
-                
             </div>
-            
-            <section class="element-explanations">
-                <h2>Orbital Elements and Key Concepts</h2>
-                <div class="explanation-grid">
+        </section>
+        <div class="legend" aria-label="Legend">
+            <span><i style="background:#ffff00"></i>Central body</span>
+            <span><i style="background:#ff00ff"></i>Satellite</span>
+            <span><i style="background:#00ffff"></i>Orbit</span>
+            <span><i style="background:#add8e6"></i>Reference plane</span>
+            <span><i style="background:#ffdab9"></i>Orbital plane</span>
+            <span><i style="background:#8a2be2"></i>Line of nodes</span>
+            <span><i style="background:#ffffff"></i>Periapsis</span>
+        </div>
+
+        <section class="explanations">
+            <h2>Orbital Elements and Key Concepts</h2>
+            <p class="lead">The six classical elements fully describe a two-body orbit: two set its size and shape, three orient it in space, and one locates the body along it.</p>
+            <div class="explanation-grid">
                     <div class="explanation-item">
                         <h3>Semi-major axis (a)</h3>
                         <p>Half the longest diameter of the elliptical orbit. It determines the orbit's size and is directly related to the orbital period.</p>
@@ -365,27 +179,21 @@
                         <p>Where r<sub>p</sub> is the periapsis distance.</p>
                     </div>
                 </div>
-            </section>
-        </main>
-        
-        <footer>
-            <p>&copy; 2024 Niko Natsoulas. All rights reserved.</p>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container-wide footer-inner">
+            <p>&copy; <span id="year">2026</span> Niko Natsoulas</p>
             <div class="social-links">
-                <a href="mailto:nnatsoulas@gmail.com" aria-label="Email">
-                    <iconify-icon icon="mdi:email"></iconify-icon>
-                </a>
-                <a href="https://github.com/Natsoulas" aria-label="GitHub">
-                    <iconify-icon icon="mdi:github"></iconify-icon>
-                </a>
-                <a href="https://www.linkedin.com/in/nicholasnatsoulas/" aria-label="LinkedIn">
-                    <iconify-icon icon="mdi:linkedin"></iconify-icon>
-                </a>
-                <a href="https://www.researchgate.net/profile/Nicholas-Natsoulas" aria-label="ResearchGate">
-                    <iconify-icon icon="simple-icons:researchgate" width="16" height="16"></iconify-icon>
-                </a>
+                <a href="mailto:nnatsoulas@gmail.com" aria-label="Email"><iconify-icon icon="mdi:email-outline"></iconify-icon></a>
+                <a href="https://github.com/Natsoulas" aria-label="GitHub" target="_blank" rel="noopener noreferrer"><iconify-icon icon="mdi:github"></iconify-icon></a>
+                <a href="https://www.linkedin.com/in/nicholasnatsoulas/" aria-label="LinkedIn" target="_blank" rel="noopener noreferrer"><iconify-icon icon="mdi:linkedin"></iconify-icon></a>
+                <a href="https://www.researchgate.net/profile/Nicholas-Natsoulas" aria-label="ResearchGate" target="_blank" rel="noopener noreferrer"><iconify-icon icon="simple-icons:researchgate"></iconify-icon></a>
             </div>
-        </footer>
-    </div>
+        </div>
+    </footer>
+
     <script type="module" src="orbit-visualization.js"></script>
 </body>
 </html>
