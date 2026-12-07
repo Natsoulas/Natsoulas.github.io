@@ -232,6 +232,76 @@ REF.fixEpoch = function fixEpoch(epoch, nav, mode) {
     return x;
 };
 
+// ---------- Chapter 14: raw dual-frequency measurements ----------
+REF.slantTec = function slantTec(p1, p2) {
+    // P2 − P1 = I2 − I1 = 40.3·TEC·(f1² − f2²)/(f1²f2²)  →  TEC in TECU (1e16 el/m²)
+    const k = (F_L1 * F_L1 * F_L2 * F_L2) / (40.3 * (F_L1 * F_L1 - F_L2 * F_L2));
+    return ((p2 - p1) * k) / 1e16;
+};
+
+REF.phaseTec = function phaseTec(l1, l2) {
+    // Carrier phase (cycles) advances by the same amount the code is delayed: Φ1 − Φ2 = I2 − I1 + ambiguity
+    const k = (F_L1 * F_L1 * F_L2 * F_L2) / (40.3 * (F_L1 * F_L1 - F_L2 * F_L2));
+    return ((l1 * (C / F_L1) - l2 * (C / F_L2)) * k) / 1e16;
+};
+
+REF.levelArc = function levelArc(code, phase) {
+    // Shift the precise-but-ambiguous phase TEC onto the noisy-but-absolute code TEC (mean offset).
+    let s = 0, n = 0;
+    code.forEach((c, i) => { if (c != null && phase[i] != null) { s += c - phase[i]; n++; } });
+    const off = n ? s / n : 0;
+    return phase.map((v) => (v == null ? null : v + off));
+};
+
+REF.ionoMap = function ionoMap(elDeg) {
+    // Thin-shell obliquity factor, shell at 350 km
+    const x = (6371 / (6371 + 350)) * Math.cos(elDeg * D2R);
+    return 1 / Math.sqrt(1 - x * x);
+};
+
+REF.fitVtec = function fitVtec(obs) {
+    // Least squares for STEC = M(el)·(a + b·t) + B over all satellites: vertical TEC trend + receiver bias.
+    const A = [[0, 0, 0], [0, 0, 0], [0, 0, 0]], y = [0, 0, 0];
+    for (const o of obs) {
+        const M = ionoMap(o.el);
+        const h = [M, M * o.t, 1];
+        for (let i = 0; i < 3; i++) { y[i] += h[i] * o.stec; for (let j = 0; j < 3; j++) A[i][j] += h[i] * h[j]; }
+    }
+    return solve(A, y);
+};
+
+REF.hatch = function hatch(P, L, M) {
+    // Hatch filter (Kaplan eq. 8.105): P and L in meters, null breaks the arc.
+    const out = [];
+    let k = 0, prev = null;
+    for (let i = 0; i < P.length; i++) {
+        if (P[i] == null || L[i] == null) { out.push(null); k = 0; prev = null; continue; }
+        k = Math.min(k + 1, M);
+        prev = prev == null ? P[i] : P[i] / k + ((k - 1) / k) * (prev + L[i] - L[i - 1]);
+        out.push(prev);
+    }
+    return out;
+};
+
+REF.satVel = function satVel(eph, t) {
+    // ECEF velocity by central difference of the broadcast orbit
+    const a = satPos(eph, t + 0.5), b = satPos(eph, t - 0.5);
+    return sub(a, b);
+};
+
+REF.solveVel = function solveVel(meas, rx) {
+    // Range rate ρ̇ = e·(v_s − v_u) + c·δṫ  →  rows [−eᵀ, 1], unknowns (v_u, c·δṫ)
+    const A = [[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]], y = [0, 0, 0, 0];
+    for (const m of meas) {
+        const d = sub(m.pos, rx), r = norm(d);
+        const e = d.map((v) => v / r);
+        const h = [-e[0], -e[1], -e[2], 1];
+        const z = m.rr - dot(e, m.vel);
+        for (let i = 0; i < 4; i++) { y[i] += h[i] * z; for (let j = 0; j < 4; j++) A[i][j] += h[i] * h[j]; }
+    }
+    return solve(A, y);
+};
+
 // ---------- RINEX 2 parsers ----------
 const num = (s) => parseFloat(String(s).replace(/[dD]/, 'e')) || 0;
 
@@ -305,6 +375,7 @@ export function parseObs(text) {
             i += nLines;
             if (id[0] !== 'G' && id[0] !== ' ') continue;
             const o = { prn: parseInt(id.slice(1), 10) };
+            if (!(o.prn > 0)) continue;
             types.forEach((t, k) => { const v = num(rec.slice(k * 16, k * 16 + 14)); if (v) o[t] = v; });
             sats.push(o);
         }

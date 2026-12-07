@@ -8,6 +8,7 @@ import { initGeometry, initRaim } from './geometry.js';
 import { initBudget } from './budget.js';
 import { initReceiverTrack } from './rx-lab.js';
 import { initPractice } from './practice.js';
+import { initRawLab } from './rx-raw.js';
 
 const C_LIGHT = 299792458, F1 = 1575.42e6, F2 = 1227.6e6, F5 = 1176.45e6;
 const LAM1 = C_LIGHT / F1;
@@ -162,6 +163,7 @@ Object.entries(PS).forEach(([id, qs]) => {
 
 // Part II: coding exercises (registers its XP items before the HUD first renders).
 safe('receiver track', initReceiverTrack);
+safe('raw lab', () => initRawLab($('#raw-lab')));
 safe('practice', () => initPractice(PS));
 
 // =====================================================================================

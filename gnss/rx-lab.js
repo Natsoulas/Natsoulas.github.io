@@ -45,7 +45,8 @@ self.onmessage = (ev) => {
     if (!compileError && !user) compileError = 'No function named ' + m.name + ' was defined.';
     if (m.run) {
         if (compileError) { self.postMessage({ compileError }); return; }
-        const out = m.epochs.map((ep) => { try { const x = user(ep, m.nav, m.mode); return Array.isArray(x) ? x : null; } catch (e) { return null; } });
+        const calls = m.argsList || m.epochs.map((ep) => [ep, m.nav, m.mode]);
+        const out = calls.map((a) => { try { const x = user(...a); return Array.isArray(x) ? x : null; } catch (e) { return null; } });
         self.postMessage({ out, logs: __logs });
         return;
     }
@@ -112,6 +113,7 @@ async function loadData() {
     ];
     const fixCases = [0, 40, 80, 110].flatMap((k) => ['L1', 'IF'].map((mode) => ({ label: `Epoch ${k + 1}, ${mode === 'L1' ? 'L1 + Klobuchar' : 'iono-free'}`, args: [obs.epochs[Math.min(k, obs.epochs.length - 1)], nav, mode] })));
     DATA = { nav, obs, epoch0: ep0, someSats, someEph, pvtCases, fixCases };
+    DATA.raw = buildRaw(nav, obs);
     return DATA;
 }
 
@@ -155,6 +157,75 @@ function refFix(epoch, nav, mode, off) {
     }
     return x;
 }
+
+// ---------- Chapter 14 data: continuous arcs of dual-frequency observations ----------
+export const T0 = 518400; // 2005-04-02 00:00 GPST, seconds of week
+function buildRaw(nav, obs) {
+    const rx = obs.approx;
+    const g = (1575.42e6 / 1227.6e6) ** 2;
+    const perPrn = {};
+    obs.epochs.forEach((ep, i) => ep.sats.forEach((x) => { if (x.C1 && x.P2 && x.L1 && x.L2) (perPrn[x.prn] ||= []).push({ i, tow: ep.tow, ...x }); }));
+    const arcs = [];
+    Object.entries(perPrn).forEach(([prn, pts]) => {
+        let cur = [];
+        const flush = () => { if (cur.length >= 10) arcs.push({ prn: +prn, pts: cur }); cur = []; };
+        pts.forEach((p, j) => { if (j && p.i !== pts[j - 1].i + 1) flush(); cur.push(p); });
+        flush();
+    });
+    for (const arc of arcs) {
+        arc.eph = R.selectEph(nav, arc.prn, arc.pts[Math.floor(arc.pts.length / 2)].tow);
+        if (!arc.eph) continue;
+        const tgdTec = R.slantTec(0, R.C * arc.eph.tgd * (g - 1)); // satellite bias from the broadcast TGD
+        arc.pts.forEach((p) => {
+            const [az, el] = R.azEl(rx, R.satPos(arc.eph, p.tow));
+            Object.assign(p, { az, el, t: (p.tow - T0) / 3600, code: R.slantTec(p.C1, p.P2) - tgdTec, phase: R.phaseTec(p.L1, p.L2) });
+        });
+        const lev = R.levelArc(arc.pts.map((p) => p.code), arc.pts.map((p) => p.phase));
+        arc.pts.forEach((p, j) => { p.stec = lev[j]; });
+    }
+    const good = arcs.filter((a) => a.eph);
+    const fitObs = good.flatMap((a) => a.pts.filter((p) => p.el >= 15).map((p) => ({ stec: p.stec, el: p.el, t: p.t })));
+    const fit = R.fitVtec(fitObs);
+
+    // Exercise cases
+    const longArcs = good.slice().sort((a, b) => b.pts.length - a.pts.length);
+    const withGap = (arr, k) => arr.map((v, j) => (j === k ? null : v));
+    const levelCases = longArcs.slice(0, 3).map((a, n) => {
+        const code = a.pts.map((p) => p.code), phase = a.pts.map((p) => p.phase);
+        return { label: `PRN ${a.prn}, ${a.pts.length} epochs${n === 2 ? ', with gaps' : ''}`, args: n === 2 ? [withGap(code, 5), withGap(phase, 9)] : [code, phase] };
+    });
+    const synth = [];
+    for (let k = 0; k < 40; k++) { const el = 10 + (k * 37) % 80, t = (k % 20) / 20; synth.push({ stec: R.ionoMap(el) * (12 + 3 * t) - 40, el, t }); }
+    const fitCases = [
+        { label: 'Synthetic: a = 12, b = 3, B = −40 TECU', args: [synth] },
+        { label: `Real data: ${fitObs.length} observations above 15°`, args: [fitObs] },
+    ];
+    const lam1 = R.C / 1575.42e6;
+    const hatchCases = longArcs.slice(0, 2).flatMap((a, n) => {
+        const P = a.pts.map((p) => p.C1), L = a.pts.map((p) => p.L1 * lam1);
+        return [{ label: `PRN ${a.prn}, M = ${n ? 100 : 20}`, args: n ? [withGap(P, 30), L, 100] : [P, L, 20] }];
+    });
+    const velMeas = (k) => {
+        const e0 = obs.epochs[k], e1 = obs.epochs[k + 1];
+        if (!e0 || !e1) return null;
+        const dt = e1.tow - e0.tow, meas = [];
+        for (const x of e0.sats) {
+            const y = e1.sats.find((z) => z.prn === x.prn);
+            const eph = R.selectEph(nav, x.prn, e0.tow);
+            if (!y || !x.L1 || !y.L1 || !eph) continue;
+            const tm = e0.tow + dt / 2 - 0.075;
+            const pos = R.satPos(eph, tm);
+            if (R.azEl(rx, pos)[1] < 10) continue;
+            meas.push({ pos, vel: R.satVel(eph, tm), rr: ((y.L1 - x.L1) * lam1) / dt });
+        }
+        return meas.length >= 4 ? meas : null;
+    };
+    const velPairs = obs.epochs.map((e, k) => k).filter((k) => k + 1 < obs.epochs.length && obs.epochs[k + 1].tow - obs.epochs[k].tow <= 31);
+    const velCases = [10, 50, 90].map((k) => ({ label: `Epochs ${k + 1}→${k + 2} (real phase)`, args: [velMeas(k), rx] }));
+    return { arcs: good, fit, fitObs, levelCases, fitCases, hatchCases, velCases, velMeas, velPairs, lam1, rx };
+}
+
+export { R, loadData, runInWorker, depCode, LS_PASS, LS_CODE, store, escapeHtml };
 
 // ---------- UI: one exercise card ----------
 function exerciseCard(ex, index) {

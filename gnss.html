@@ -79,6 +79,7 @@
                 <a class="hud-ch part2" data-ch="ch-eph" href="#ch-eph" title="Build: broadcast orbits">11<span class="ch-pct"></span></a>
                 <a class="hud-ch part2" data-ch="ch-corr" href="#ch-corr" title="Build: corrections">12<span class="ch-pct"></span></a>
                 <a class="hud-ch part2" data-ch="ch-fix" href="#ch-fix" title="Build: your first real fix">13<span class="ch-pct"></span></a>
+                <a class="hud-ch part2" data-ch="ch-raw" href="#ch-raw" title="Build: raw measurements">14<span class="ch-pct"></span></a>
             </nav>
             <button class="hud-reset icon-btn" type="button" title="Reset progress" aria-label="Reset progress"><iconify-icon icon="mdi:restore"></iconify-icon></button>
         </div>
@@ -124,6 +125,7 @@
                 <a class="syl part2" data-ch="ch-eph" href="#ch-eph"><span class="syl-n">11 · BUILD</span><b>Broadcast orbits &amp; clocks</b><small>3 coding exercises</small><span class="ch-pct"></span></a>
                 <a class="syl part2" data-ch="ch-corr" href="#ch-corr"><span class="syl-n">12 · BUILD</span><b>Corrections</b><small>4 coding exercises</small><span class="ch-pct"></span></a>
                 <a class="syl part2" data-ch="ch-fix" href="#ch-fix"><span class="syl-n">13 · BUILD</span><b>Your first real fix</b><small>Real RINEX data</small><span class="ch-pct"></span></a>
+                <a class="syl part2" data-ch="ch-raw" href="#ch-raw"><span class="syl-n">14 · BUILD</span><b>Ionosphere, smoothing, velocity</b><small>8 coding exercises</small><span class="ch-pct"></span></a>
             </div>
         </section>
 
@@ -427,6 +429,30 @@ console.log(...)         // shows up under the test results</code></pre>
                     <li>\(\Delta t_{sv} = a_{f0} + a_{f1}\Delta t + a_{f2}\Delta t^2 + Fe\sqrt{A}\sin E - T_{GD}\) (drop \(T_{GD}\) for iono-free).</li>
                     <li>Transmit time \(t_{rx} - P/c - \Delta t_{sv}\); Sagnac rotation by \(\dot\Omega_e\tau\) (~30 m).</li>
                     <li>Klobuchar removes ~50% of iono on average; Saastamoinen ≈ 2.3 m dry + 0.1–0.3 m wet at zenith.</li>
+                </ul>
+            </details>
+        </section>
+
+
+        <section class="chapter" id="ch-raw">
+            <header class="ch-head"><span class="ch-num">14</span><div><p class="eyebrow">Kaplan &amp; Hegarty §8.10, §10.2.4, §10.2.7</p><h2>Raw measurements: ionosphere, smoothing, velocity</h2></div></header>
+            <div class="prose">
+                <p>Your fix used each pseudorange once. But a dual-frequency receiver logs four observables per satellite — C1, P2 and the two carrier phases — and their combinations measure things directly: the electron content along every line of sight, the code's own noise, and the receiver's velocity to millimeters per second.</p>
+                <p>Two real-world wrinkles you'll meet. <b>Hardware biases:</b> each satellite and receiver delays L1 and L2 slightly differently, so raw code TEC is offset by tens of TECU — here the receiver alone is worth about −16 ns. <b>Ambiguities:</b> phase is a thousand times more precise than code but only up to an unknown constant per arc, so we level it to the code, and the arc breaks wherever tracking does.</p>
+            </div>
+            <div class="ex-slot"></div>
+            <figure class="figure" id="raw-lab">
+                <div class="fig-canvas tall"><canvas aria-label="Raw measurement lab"></canvas></div>
+                <div class="fig-controls"></div>
+                <figcaption><b>Ionosphere:</b> each satellite's leveled slant TEC, corrected for the fitted receiver bias and mapped to vertical, against the fitted trend and the broadcast Klobuchar model. <b>Smoothing:</b> code-minus-carrier with the measured ionosphere removed, raw and Hatch-smoothed. <b>Velocity:</b> the fixed station's velocity from carrier-phase range rates.</figcaption>
+            </figure>
+            <div class="missions-slot"></div>
+            <details class="cheat"><summary>Exam sheet — Chapter 14</summary>
+                <ul>
+                    <li>Geometry-free: \(P_2 - P_1 = I_2 - I_1\); 1 TECU ↔ 0.105 m of \(P_2 - P_1\) ↔ 0.162 m of L1 delay. Phase: \(\lambda_1\Phi_1 - \lambda_2\Phi_2 = I_2 - I_1 + \)const.</li>
+                    <li>Satellite DCB from the broadcast \(T_{GD}\): \(c\,T_{GD}(\gamma - 1)\) of \(P_2 - P_1\). Receiver DCB must be estimated (e.g. single-station fit, or network solutions such as IGS GIMs).</li>
+                    <li>Hatch filter: noise drops roughly as \(1/\sqrt{M}\) until code–carrier divergence (2ΔI) and multipath correlation take over.</li>
+                    <li>Delta-range velocity: same \(H\) as position; unknowns \((\mathbf{v}_u, c\dot{\delta t})\). 1 ppm of clock drift ≈ 300 m/s of range-rate.</li>
                 </ul>
             </details>
         </section>

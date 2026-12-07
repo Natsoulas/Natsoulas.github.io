@@ -175,6 +175,32 @@ export const GENERATORS = [
             why: `N − states = ${n} − ${st} = ${n - st}.` };
     } },
 
+    // ---------- Chapter 14: raw measurements ----------
+    { id: 'gftec', ch: 'ch-raw', gen() {
+        const dP = rnd(5, 120) / 10;
+        const tec = dP * (FREQ.L1 ** 2 * FREQ.L2 ** 2) / (40.3 * (FREQ.L1 ** 2 - FREQ.L2 ** 2)) / 1e16;
+        return { q: `P2 − P1 = ${dP} m (biases removed). Slant TEC?`, unit: 'TECU', answer: tec,
+            why: `\\(\\mathrm{TEC} = (P_2 - P_1)\\,f_1^2f_2^2/(40.3(f_1^2 - f_2^2)) = ${f(tec, 1)}\\) TECU — about 9.5 TECU per meter.` };
+    } },
+    { id: 'obliq', ch: 'ch-raw', gen() {
+        const e = pick([5, 10, 15, 20, 30, 45, 60]);
+        const x = (6371 / 6721) * Math.cos((e * Math.PI) / 180);
+        const M = 1 / Math.sqrt(1 - x * x);
+        return { q: `Thin-shell (350 km) ionospheric mapping factor at ${e}° elevation?`, unit: '×', answer: M,
+            why: `\\(M = [1 - (R_E\\cos el/(R_E + h_I))^2]^{-1/2} = ${f(M, 3)}\\).` };
+    } },
+    { id: 'diverge', ch: 'ch-raw', gen() {
+        const dtec = rnd(1, 15);
+        const d = 2 * dtec * 40.3e16 / FREQ.L1 ** 2;
+        return { q: `Slant TEC rises by ${dtec} TECU during a Hatch-filter window. How far apart do L1 code and carrier drift?`, unit: 'm', answer: d,
+            why: `Code is delayed and carrier advanced by \\(I\\), so code − carrier changes by \\(2\\Delta I = 2\\cdot ${dtec}\\cdot 0.162 = ${f(d)}\\) m.` };
+    } },
+    { id: 'drift', ch: 'ch-raw', gen() {
+        const ppm = pick([0.2, 0.5, 1, 1.4, 2, 5]);
+        return { q: `A receiver oscillator is off by ${ppm} ppm. What common range-rate offset does that put on every satellite?`, unit: 'm/s', answer: ppm * 1e-6 * C,
+            why: `\\(c\\,\\dot{\\delta t} = ${ppm}\\times10^{-6}\\cdot c = ${f(ppm * 1e-6 * C, 0)}\\) m/s — absorbed by the fourth velocity unknown.` };
+    } },
+
     // ---------- Chapter 9: beyond ----------
     { id: 'wl', ch: 'ch-beyond', gen() {
         const [a, b] = pick([['L1', 'L2'], ['L1', 'L5'], ['L2', 'L5']]);

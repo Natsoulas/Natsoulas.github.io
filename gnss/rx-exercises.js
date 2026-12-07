@@ -220,6 +220,115 @@ export const EXERCISES = [
         hint: 'If you are ~100 km off, check the sign of the satellite clock; ~30 m east–west, Sagnac; ~5–10 m vertical, the atmosphere passes.',
         cases: (d) => d.fixCases,
     },
+
+    // ------------------------------------------------------------------ Chapter 14: raw measurements
+    {
+        ch: 'ch-raw', name: 'slantTec', xp: 30, title: 'Slant TEC from two code measurements',
+        tol: 1e-6, deps: [],
+        prompt: String.raw`<p>The ionosphere delays code by \(I_i = 40.3\,\mathrm{TEC}/f_i^2\). Difference the two frequencies and geometry, clocks and troposphere all cancel:</p>
+<p class="equation">$$P_2 - P_1 = I_2 - I_1 = 40.3\,\mathrm{TEC}\,\frac{f_1^2 - f_2^2}{f_1^2 f_2^2} \;\Rightarrow\; \mathrm{TEC} = (P_2 - P_1)\,\frac{f_1^2f_2^2}{40.3\,(f_1^2 - f_2^2)}$$</p>
+<p>Return slant TEC in <b>TECU</b> (\(10^{16}\) electrons/m²). One TECU of difference is only about 0.105 m of \(P_2 - P_1\), so code TEC is noisy — and, you'll see, biased. <span class="dim">Kaplan §10.2.4.1.</span></p>`,
+        starter: `function slantTec(p1, p2) {
+    // TODO
+    return 0;
+}`,
+        hint: 'k = F_L1²·F_L2² / (40.3·(F_L1² − F_L2²)); divide by 1e16 for TECU.',
+        cases: (d) => d.epoch0.sats.filter((x) => x.P2).slice(0, 5).map((x) => ({ label: `PRN ${x.prn}`, args: [x.C1, x.P2] })),
+    },
+    {
+        ch: 'ch-raw', name: 'phaseTec', xp: 30, title: 'Phase TEC: precise but ambiguous',
+        tol: 1e-6, deps: [],
+        prompt: String.raw`<p>Carrier phase is <em>advanced</em> by exactly the amount code is delayed, and is a thousand times less noisy — but each arc carries an unknown integer ambiguity. RINEX phases are in cycles; convert with \(\lambda_i = c/f_i\):</p>
+<p class="equation">$$\lambda_1\Phi_1 - \lambda_2\Phi_2 = I_2 - I_1 + \text{const} \;\Rightarrow\; \mathrm{TEC}_\Phi = (\lambda_1\Phi_1 - \lambda_2\Phi_2)\,\frac{f_1^2f_2^2}{40.3\,(f_1^2-f_2^2)} + \text{const}$$</p>
+<p>Return TECU. The absolute value is meaningless; its <em>changes</em> are good to ~0.01 TECU.</p>`,
+        starter: `function phaseTec(l1, l2) {
+    // l1, l2 in cycles
+    // TODO
+    return 0;
+}`,
+        hint: 'Same constant as slantTec, applied to λ1·L1 − λ2·L2.',
+        cases: (d) => d.epoch0.sats.filter((x) => x.L2).slice(0, 5).map((x) => ({ label: `PRN ${x.prn}`, args: [x.L1, x.L2] })),
+    },
+    {
+        ch: 'ch-raw', name: 'levelArc', xp: 40, title: 'Leveling phase TEC to code TEC',
+        tol: 1e-6, deps: [],
+        prompt: String.raw`<p>Get the best of both: over one continuous arc (no cycle slips), shift the phase TEC by the <b>mean</b> of (code TEC − phase TEC). The result keeps the phase's smoothness and the code's absolute level.</p>
+<p>Inputs are equal-length arrays; entries can be <code>null</code> (missing). Use only epochs where both exist to compute the offset, and return an array the same length as <code>phase</code> with <code>null</code> where phase is missing.</p>`,
+        starter: `function levelArc(code, phase) {
+    // TODO: mean of (code − phase) over epochs with both, then add it to phase
+    return phase;
+}`,
+        hint: 'Leveling error shrinks as 1/√N with arc length — short arcs near the horizon are the weak spot.',
+        cases: (d) => d.raw.levelCases,
+    },
+    {
+        ch: 'ch-raw', name: 'ionoMap', xp: 20, title: 'Thin-shell mapping function',
+        tol: 1e-9, deps: [],
+        prompt: String.raw`<p>Model the ionosphere as a thin shell at \(h_I = 350\) km. Slant TEC relates to vertical TEC at the pierce point by the obliquity factor</p>
+<p class="equation">$$M(el) = \left[1 - \left(\frac{R_E\cos el}{R_E + h_I}\right)^2\right]^{-1/2}, \qquad R_E = 6371\ \text{km}$$</p>
+<p>Return \(M\) (≈ 1 at zenith, ≈ 3 near the horizon).</p>`,
+        starter: `function ionoMap(elDeg) {
+    // TODO
+    return 1;
+}`,
+        hint: 'cos takes radians: multiply by D2R.',
+        cases: () => [90, 60, 30, 15, 5, 0].map((e) => ({ label: `el = ${e}°`, args: [e] })),
+    },
+    {
+        ch: 'ch-raw', name: 'fitVtec', xp: 70, title: 'Single-station vertical TEC and receiver bias',
+        tol: 1e-6, deps: ['ionoMap'],
+        prompt: String.raw`<p>Leveled code TEC is still biased by the receiver's inter-frequency hardware delay \(B\) (here, many nanoseconds!). Satellite biases are removed with the broadcast \(T_{GD}\) (done for you). Over a short window, model every satellite's slant TEC as</p>
+<p class="equation">$$\mathrm{STEC}_{k} = M(el_k)\,(a + b\,t_k) + B$$</p>
+<p>— one vertical TEC trend \(a + bt\) (t in hours) shared by all satellites, plus one receiver bias. Because \(M\) differs between low and high satellites, \(B\) and the vertical TEC separate. <code>obs</code> is an array of <code>{ stec, el, t }</code>; solve the 3-parameter least-squares problem and return <code>[a, b, B]</code>. Use <code>solve</code> and your <code>ionoMap</code>.</p>`,
+        starter: `function fitVtec(obs) {
+    const A = [[0, 0, 0], [0, 0, 0], [0, 0, 0]], y = [0, 0, 0];
+    // TODO: accumulate the normal equations, then solve
+    return solve(A, y);
+}`,
+        hint: 'Row h = [M, M·t, 1]; A += hᵀh, y += hᵀ·stec.',
+        cases: (d) => d.raw.fitCases,
+    },
+    {
+        ch: 'ch-raw', name: 'hatch', xp: 50, title: 'Carrier smoothing (Hatch filter)',
+        tol: 1e-6, deps: [],
+        prompt: String.raw`<p>Average the code's noise down using the carrier's precise <em>changes</em> (Kaplan eq. 8.105):</p>
+<p class="equation">$$\hat P_k = \frac{1}{n}P_k + \frac{n-1}{n}\left(\hat P_{k-1} + L_k - L_{k-1}\right), \qquad n = \min(k, M)$$</p>
+<p>with \(\hat P_1 = P_1\). <code>P</code> and <code>L</code> are arrays in meters (L = λ·Φ); a <code>null</code> in either breaks the arc — output <code>null</code> there and restart the filter after it. Return the smoothed array.</p>
+<p>Watch for <b>code–carrier divergence</b>: the ionosphere delays code and advances phase, so \(L_k - L_{k-1}\) carries \(-\Delta I\) while \(P\) carries \(+\Delta I\). A long window drags a lag of up to \(2\Delta I\).</p>`,
+        starter: `function hatch(P, L, M) {
+    const out = [];
+    // TODO
+    return out;
+}`,
+        hint: 'Keep a counter n that resets to 0 on a null, and the previous smoothed value.',
+        cases: (d) => d.raw.hatchCases,
+    },
+    {
+        ch: 'ch-raw', name: 'satVel', xp: 30, title: 'Satellite velocity',
+        tol: 1e-6, deps: ['keplerE', 'satPos'],
+        prompt: String.raw`<p>Velocity needs the satellite's ECEF velocity. The broadcast orbit can be differentiated analytically, but a central difference is accurate to well under 1 mm/s:</p>
+<p class="equation">$$\mathbf{v}_s(t) \approx \mathbf{s}(t + 0.5) - \mathbf{s}(t - 0.5)$$</p>
+<p>Return m/s in ECEF (this includes the apparent motion from Earth's rotation — which is what an ECEF receiver needs).</p>`,
+        starter: `function satVel(eph, t) {
+    // TODO: use your satPos
+    return [0, 0, 0];
+}`,
+        hint: 'GPS satellites move at about 3.9 km/s inertially; ECEF speed is a bit less.',
+        cases: (d) => d.someEph.flatMap((e) => [0, 2400].map((dt) => ({ label: `PRN ${e.prn}, toe + ${dt} s`, args: [e, e.toe + dt] }))),
+    },
+    {
+        ch: 'ch-raw', name: 'solveVel', xp: 70, title: 'Velocity and clock drift from carrier phase',
+        tol: 1e-6, deps: [],
+        prompt: String.raw`<p>Differencing carrier phase over \(\Delta t\) removes the ambiguity and gives a range-rate (Kaplan §8.10.2, delta pseudorange): \(\dot\rho = \lambda_1(\Phi_{k+1} - \Phi_k)/\Delta t\). With unit LOS \(\mathbf{e} = (\mathbf{s} - \mathbf{r})/\lVert\mathbf{s}-\mathbf{r}\rVert\):</p>
+<p class="equation">$$\dot\rho_i = \mathbf{e}_i^T(\mathbf{v}_{s,i} - \mathbf{v}_u) + c\,\dot{\delta t} \;\Rightarrow\; \dot\rho_i - \mathbf{e}_i^T\mathbf{v}_{s,i} = \begin{bmatrix}-\mathbf{e}_i^T & 1\end{bmatrix}\begin{bmatrix}\mathbf{v}_u\\ c\,\dot{\delta t}\end{bmatrix}$$</p>
+<p>Same geometry matrix as position (Chapter 1). <code>meas = [{ pos, vel, rr }]</code>, <code>rx</code> = receiver ECEF. It's linear — one least-squares solve, no iteration. Return <code>[vx, vy, vz, c·δṫ]</code> in m/s.</p>`,
+        starter: `function solveVel(meas, rx) {
+    // TODO
+    return [0, 0, 0, 0];
+}`,
+        hint: 'The station is bolted down: your answer on real data should be a few mm/s.',
+        cases: (d) => d.raw.velCases,
+    },
 ];
 
 export const LESSON_ORDER = EXERCISES.map((e) => e.name);
