@@ -135,6 +135,7 @@ export function problemSet(container, chapter, questions) {
                 b.addEventListener('click', () => {
                     if (card.classList.contains('answered')) return;
                     tries[id] = (tries[id] || 0) + 1;
+                    announce(id, chapter, qi, oi === qq.answer);
                     if (oi === qq.answer) {
                         b.classList.add('right');
                         card.classList.add('answered');
@@ -168,7 +169,9 @@ export function problemSet(container, chapter, questions) {
                 tries[id] = (tries[id] || 0) + 1;
                 const ans = typeof qq.answer === 'function' ? qq.answer() : qq.answer;
                 const tol = qq.tol ?? 0.03;
-                if (Math.abs(v - ans) <= Math.abs(ans) * tol + (qq.abs || 0)) {
+                const right = Math.abs(v - ans) <= Math.abs(ans) * tol + (qq.abs || 0);
+                announce(id, chapter, qi, right);
+                if (right) {
                     fb.innerHTML = `<span class="ok">Correct</span> <span class="dim">(${fmtAns(ans)} ${qq.unit || ''})</span>`;
                     card.classList.add('answered');
                     complete(id);
@@ -191,6 +194,11 @@ export function problemSet(container, chapter, questions) {
         box.appendChild(card);
     });
     container.appendChild(box);
+}
+
+// Lets the practice scheduler review problem-set questions (missed ones come back first).
+function announce(id, chapter, qi, ok) {
+    document.dispatchEvent(new CustomEvent('gnss-answer', { detail: { id, chapter, qi, ok } }));
 }
 
 function fmtAns(v) {
