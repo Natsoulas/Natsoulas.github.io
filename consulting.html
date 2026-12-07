@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>GNC &amp; Simulation Consulting — Niko Natsoulas</title>
+    <meta name="description" content="Independent GNC, flight simulation and Monte Carlo analysis consulting for spacecraft and flight-vehicle programs.">
+    <meta name="theme-color" content="#0a0c10">
+    <link rel="canonical" href="https://nicholasnatsoulas.com/consulting.html">
+    <meta property="og:title" content="GNC & Simulation Consulting — Niko Natsoulas">
+    <meta property="og:description" content="Guidance, navigation and control, high-fidelity simulation and Monte Carlo analysis, delivered as scoped work packages.">
+    <meta property="og:image" content="https://nicholasnatsoulas.com/images/lcvx-landing-thumbnail.jpg">
+    <link rel="icon" href="images/favicon.ico" type="image/x-icon">
+    <script src="theme.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .cx { max-width: 1100px; }
+        .cx-hero { padding: 56px 0 28px; }
+        .cx-hero .eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); margin: 0 0 14px; }
+        .cx-hero h1 { font-size: clamp(30px, 5.2vw, 52px); line-height: 1.08; letter-spacing: -0.02em; margin: 0; font-weight: 700; max-width: 860px; }
+        .cx-hero h1 .muted { color: var(--muted); }
+        .cx-hero p.lede { font-size: clamp(16px, 1.8vw, 18px); color: var(--text-2); max-width: 700px; margin: 18px 0 0; }
+        .cx-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
+        .cx-facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; margin-top: 40px; background: var(--border); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+        .cx-facts div { background: var(--surface); padding: 16px 18px; }
+        .cx-facts b { display: block; font-size: 22px; font-weight: 700; letter-spacing: -0.01em; }
+        .cx-facts span { font-size: 13px; color: var(--muted); }
+
+        .cx-section { padding: 48px 0 8px; }
+        .cx-section > h2 { font-size: clamp(22px, 3vw, 30px); margin: 0 0 8px; letter-spacing: -0.01em; }
+        .cx-section > p.lead { color: var(--text-2); margin: 0 0 26px; max-width: 720px; }
+
+        .cap-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+        .cap { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px; display: flex; flex-direction: column; gap: 10px; transition: border-color .2s ease; }
+        .cap:hover { border-color: var(--border-strong); }
+        .cap .ic { width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); font-size: 22px; }
+        .cap h3 { margin: 4px 0 0; font-size: 16px; font-weight: 600; }
+        .cap p { margin: 0; font-size: 14px; color: var(--text-2); }
+        .cap .tags { margin-top: auto; padding-top: 6px; }
+
+        .pkg-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+        .pkg { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px 22px 18px; display: flex; flex-direction: column; }
+        .pkg header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 6px; }
+        .pkg h3 { margin: 0; font-size: 16px; font-weight: 600; }
+        .pkg .num { font: 500 12px var(--mono); color: var(--muted); }
+        .pkg > p { margin: 0 0 12px; font-size: 14px; color: var(--text-2); }
+        .pkg ul { list-style: none; margin: 0 0 14px; padding: 0; display: grid; gap: 7px; }
+        .pkg li { position: relative; padding-left: 22px; font-size: 14px; color: var(--text-2); }
+        .pkg li::before { content: ""; position: absolute; left: 2px; top: .5em; width: 10px; height: 6px; border-left: 2px solid var(--accent); border-bottom: 2px solid var(--accent); transform: rotate(-45deg); }
+        .pkg .fmt { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--border); font-size: 13px; color: var(--muted); }
+        .pkg .fmt b { color: var(--text-2); font-weight: 500; }
+
+        .steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; counter-reset: step; }
+        .step { position: relative; padding: 20px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+        .step::before { counter-increment: step; content: "0" counter(step); font: 600 12px var(--mono); color: var(--accent); letter-spacing: .08em; }
+        .step h3 { margin: 8px 0 6px; font-size: 15px; font-weight: 600; }
+        .step p { margin: 0; font-size: 14px; color: var(--text-2); }
+
+        .engage { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+        .engage .cap h3 { margin-top: 0; }
+
+        .bg-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+        .bg-grid .bio p { margin: 0 0 14px; color: var(--text-2); }
+        .bg-grid .bio strong { color: var(--text); font-weight: 600; }
+        .orgs { list-style: none; margin: 0; padding: 0; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); overflow: hidden; }
+        .orgs li { display: flex; justify-content: space-between; gap: 12px; padding: 11px 16px; font-size: 14px; }
+        .orgs li + li { border-top: 1px solid var(--border); }
+        .orgs li span { color: var(--muted); text-align: right; }
+        .orgs-note { font-size: 12.5px; color: var(--muted); margin: 8px 2px 0; }
+        .quals { list-style: none; padding: 0; margin: 18px 0 0; display: grid; gap: 8px; }
+        .quals li { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; color: var(--text-2); }
+        .quals iconify-icon { color: var(--success); font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+
+        .stack { display: flex; flex-wrap: wrap; gap: 8px; }
+        .stack .tag { font-size: 12.5px; padding: 6px 10px; }
+
+        .work-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+        .work-card { display: flex; flex-direction: column; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; background: var(--surface); color: var(--text); transition: border-color .2s ease, transform .2s ease; }
+        .work-card:hover { color: var(--text); border-color: var(--border-strong); transform: translateY(-2px); }
+        .work-card img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; display: block; border-bottom: 1px solid var(--border); }
+        .work-card div { padding: 14px 16px 16px; }
+        .work-card h3 { margin: 0 0 4px; font-size: 14.5px; font-weight: 600; }
+        .work-card p { margin: 0; font-size: 13px; color: var(--muted); }
+
+        .cta { margin: 56px 0 24px; padding: 36px; border: 1px solid var(--border-strong); border-radius: 16px;
+               background: radial-gradient(120% 140% at 0% 0%, var(--accent-soft), transparent 60%), var(--surface);
+               display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px; align-items: center; }
+        .cta h2 { margin: 0 0 8px; font-size: clamp(22px, 3vw, 28px); letter-spacing: -0.01em; }
+        .cta p { margin: 0; color: var(--text-2); max-width: 620px; }
+        .cta .cx-actions { margin-top: 0; justify-content: flex-end; }
+        .contact-list { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-top: 16px; font-size: 14px; }
+        .contact-list a, .contact-list span { display: inline-flex; align-items: center; gap: 6px; color: var(--text-2); }
+        .contact-list a:hover { color: var(--accent); }
+        .contact-list iconify-icon { color: var(--accent); font-size: 17px; }
+
+        @media (max-width: 960px) {
+            .cap-grid, .engage { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .work-grid, .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .bg-grid { grid-template-columns: 1fr; }
+            .cta { grid-template-columns: 1fr; }
+            .cta .cx-actions { justify-content: flex-start; }
+        }
+        @media (max-width: 640px) {
+            .cx-hero { padding-top: 36px; }
+            .cap-grid, .engage, .pkg-list, .steps { grid-template-columns: 1fr; }
+            .cx-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .cta { padding: 24px; }
+        }
+    </style>
+    <script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"></script>
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-SMHMGJKP9F"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-SMHMGJKP9F');
+    </script>
+</head>
+<body>
+    <nav class="site-nav">
+        <div class="container-wide cx nav-inner">
+            <a href="index.html" class="brand"><span class="brand-mark">NN</span>Niko Natsoulas</a>
+            <div class="nav-links">
+                <a href="#capabilities" class="nav-hide-sm">Capabilities</a>
+                <a href="#packages" class="nav-hide-sm">Work packages</a>
+                <a href="#contact">Contact</a>
+                <a href="index.html" class="nav-hide-sm">Home</a>
+                <button class="icon-btn theme-toggle" type="button" aria-label="Toggle light/dark theme">
+                    <iconify-icon class="icon-moon" icon="mdi:weather-night"></iconify-icon>
+                    <iconify-icon class="icon-sun" icon="mdi:white-balance-sunny"></iconify-icon>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container-wide cx">
+        <header class="cx-hero">
+            <p class="eyebrow">Consulting · Engineering services</p>
+            <h1>GNC &amp; simulation engineering <span class="muted">for spacecraft and flight-vehicle programs.</span></h1>
+            <p class="lede">Independent support for guidance, navigation and control, high-fidelity flight simulation and Monte Carlo analysis, scoped as clear work packages with code, documentation and results your team can own.</p>
+            <div class="cx-actions">
+                <a class="btn btn-primary" href="mailto:nnatsoulas@gmail.com?subject=Consulting%20inquiry"><iconify-icon icon="mdi:email-outline"></iconify-icon>Start a conversation</a>
+                <a class="btn" href="#capabilities"><iconify-icon icon="mdi:view-grid-outline"></iconify-icon>View capabilities</a>
+                <a class="btn" href="files/Natsoulas_Nicholas_Resume.pdf?v=2026-12-06" target="_blank" rel="noopener noreferrer"><iconify-icon icon="mdi:file-document-outline"></iconify-icon>Resume</a>
+            </div>
+            <div class="cx-facts" aria-label="At a glance">
+                <div><b>9</b><span>GNC, simulation &amp; mission design roles across space industry and NASA</span></div>
+                <div><b>6DOF</b><span>Flight simulations built for spacecraft, reentry and launch vehicles</span></div>
+                <div><b>MS</b><span>Aerospace (Astrodynamics &amp; Satellite Navigation), CU Boulder, 4.0 GPA</span></div>
+                <div><b>LA</b><span>Based in Los Angeles; remote or on-site in Southern California</span></div>
+            </div>
+        </header>
+
+        <section class="cx-section" id="capabilities">
+            <h2>Capabilities</h2>
+            <p class="lead">The work I've done on flight programs, available for yours, from early trade studies through flight-data correlation.</p>
+            <div class="cap-grid">
+                <article class="cap">
+                    <span class="ic"><iconify-icon icon="mdi:axis-arrow"></iconify-icon></span>
+                    <h3>GNC algorithm design</h3>
+                    <p>Attitude guidance modes, control laws and actuator logic, designed in simulation and carried through to flight-ready implementations.</p>
+                    <div class="tags"><span class="tag">ADCS</span><span class="tag">Attitude guidance</span><span class="tag">RCS allocation</span><span class="tag">FDIR</span></div>
+                </article>
+                <article class="cap">
+                    <span class="ic"><iconify-icon icon="mdi:cube-scan"></iconify-icon></span>
+                    <h3>Flight &amp; mission simulation</h3>
+                    <p>High-fidelity 6DOF and multi-body models with GNSS, propulsion, sensor and actuator models, built to be fast, tested and reusable.</p>
+                    <div class="tags"><span class="tag">6DOF</span><span class="tag">Basilisk</span><span class="tag">C++</span><span class="tag">Python</span></div>
+                </article>
+                <article class="cap">
+                    <span class="ic"><iconify-icon icon="mdi:chart-bell-curve"></iconify-icon></span>
+                    <h3>Monte Carlo &amp; performance analysis</h3>
+                    <p>Dispersion campaigns for pre-flight predictions, margin assessment and flight-safety analysis, with post-flight correlation against telemetry.</p>
+                    <div class="tags"><span class="tag">Dispersions</span><span class="tag">Flight safety</span><span class="tag">IIP</span><span class="tag">Statistics</span></div>
+                </article>
+                <article class="cap">
+                    <span class="ic"><iconify-icon icon="mdi:crosshairs-gps"></iconify-icon></span>
+                    <h3>Navigation &amp; state estimation</h3>
+                    <p>Kalman filtering and trajectory reconstruction from IMU and GNSS data, from filter design to tuning and consistency checks.</p>
+                    <div class="tags"><span class="tag">EKF</span><span class="tag">IMU</span><span class="tag">GNSS</span><span class="tag">Reconstruction</span></div>
+                </article>
+                <article class="cap">
+                    <span class="ic"><iconify-icon icon="mdi:chart-timeline-variant"></iconify-icon></span>
+                    <h3>Trajectory &amp; mission design</h3>
+                    <p>Powered-descent guidance with convex optimization, orbit transfers and lunar mission design tooling.</p>
+                    <div class="tags"><span class="tag">Convex optimization</span><span class="tag">Astrodynamics</span><span class="tag">Julia</span></div>
+                </article>
+                <article class="cap">
+                    <span class="ic"><iconify-icon icon="mdi:chip"></iconify-icon></span>
+                    <h3>GNC flight software &amp; test</h3>
+                    <p>C++ GNC flight software, state machines and CONOPS logic, backed by unit tests, CI pipelines and hardware-in-the-loop testing.</p>
+                    <div class="tags"><span class="tag">C++</span><span class="tag">GTest</span><span class="tag">CI/CD</span><span class="tag">HITL</span></div>
+                </article>
+            </div>
+        </section>
+
+        <section class="cx-section" id="packages">
+            <h2>Work packages</h2>
+            <p class="lead">Typical engagements, each scoped up front with defined deliverables. Mix and match, or bring a problem that doesn't fit a box.</p>
+            <div class="pkg-list">
+                <article class="pkg">
+                    <header><h3>Simulation development</h3><span class="num">WP-01</span></header>
+                    <p>A flight simulation your team can run, extend and trust.</p>
+                    <ul>
+                        <li>6DOF dynamics, environment and sensor/actuator models</li>
+                        <li>Scenario configuration and batch-run tooling</li>
+                        <li>Verification against analytic cases and reference data</li>
+                        <li>Unit tests, CI and developer documentation</li>
+                    </ul>
+                    <p class="fmt"><b>Delivered as</b> source code, test suite, model documentation</p>
+                </article>
+                <article class="pkg">
+                    <header><h3>GNC design &amp; implementation</h3><span class="num">WP-02</span></header>
+                    <p>Guidance, navigation and control algorithms from concept to tested code.</p>
+                    <ul>
+                        <li>Requirements flow-down and architecture trades</li>
+                        <li>Guidance modes, control laws and actuator allocation</li>
+                        <li>Estimator design and tuning</li>
+                        <li>Fault detection, isolation and recovery logic</li>
+                    </ul>
+                    <p class="fmt"><b>Delivered as</b> algorithm description documents, flight-style code, test results</p>
+                </article>
+                <article class="pkg">
+                    <header><h3>Monte Carlo analysis campaign</h3><span class="num">WP-03</span></header>
+                    <p>Statistical evidence that the design meets its requirements, with the margins quantified.</p>
+                    <ul>
+                        <li>Dispersion definition and uncertainty modeling</li>
+                        <li>Campaign execution and data management</li>
+                        <li>Performance, margin and sensitivity results</li>
+                        <li>Flight-safety and landing/impact-point analysis</li>
+                    </ul>
+                    <p class="fmt"><b>Delivered as</b> analysis report, plots, datasets, briefing slides</p>
+                </article>
+                <article class="pkg">
+                    <header><h3>Flight data reconstruction</h3><span class="num">WP-04</span></header>
+                    <p>Understand what the vehicle actually did, and feed it back into your models.</p>
+                    <ul>
+                        <li>Trajectory and attitude reconstruction from telemetry</li>
+                        <li>Pre-flight prediction vs. flight correlation</li>
+                        <li>Anomaly investigation support</li>
+                        <li>Model updates from flight results</li>
+                    </ul>
+                    <p class="fmt"><b>Delivered as</b> reconstruction report, processed datasets, updated models</p>
+                </article>
+                <article class="pkg">
+                    <header><h3>Design review &amp; independent assessment</h3><span class="num">WP-05</span></header>
+                    <p>A second set of eyes on GNC and simulation work before a milestone.</p>
+                    <ul>
+                        <li>Review of algorithms, models and analysis assumptions</li>
+                        <li>Independent spot-check simulations</li>
+                        <li>Written findings with prioritized recommendations</li>
+                    </ul>
+                    <p class="fmt"><b>Delivered as</b> review memo, annotated findings, debrief</p>
+                </article>
+                <article class="pkg">
+                    <header><h3>Tooling &amp; visualization</h3><span class="num">WP-06</span></header>
+                    <p>Make simulation results easy to run, share and understand.</p>
+                    <ul>
+                        <li>Cloud compute and storage workflows for large sim batches</li>
+                        <li>Web front ends for browsing and sharing runs</li>
+                        <li>Interactive 3D visualizations, like the <a href="lcvx-landing.html">landing replay</a> on this site</li>
+                    </ul>
+                    <p class="fmt"><b>Delivered as</b> deployed tools, source code, user guide</p>
+                </article>
+            </div>
+        </section>
+
+        <section class="cx-section" id="engagement">
+            <h2>Ways to work together</h2>
+            <p class="lead">Pick the structure that fits your program and contracting needs.</p>
+            <div class="engage">
+                <article class="cap">
+                    <span class="ic"><iconify-icon icon="mdi:package-variant-closed-check"></iconify-icon></span>
+                    <h3>Fixed-scope work package</h3>
+                    <p>Defined deliverables, schedule and price. Best when the problem is well understood.</p>
+                </article>
+                <article class="cap">
+                    <span class="ic"><iconify-icon icon="mdi:clock-outline"></iconify-icon></span>
+                    <h3>Time &amp; materials</h3>
+                    <p>Flexible hours against an agreed budget. Best for exploratory work or evolving requirements.</p>
+                </article>
+                <article class="cap">
+                    <span class="ic"><iconify-icon icon="mdi:account-voice"></iconify-icon></span>
+                    <h3>Advisory &amp; review</h3>
+                    <p>Recurring check-ins, design reviews and mentoring for your GNC or simulation team.</p>
+                </article>
+            </div>
+        </section>
+
+        <section class="cx-section" id="process">
+            <h2>How an engagement runs</h2>
+            <p class="lead">Short feedback loops and no surprises at handoff.</p>
+            <div class="steps">
+                <div class="step"><h3>Intro call</h3><p>We talk through the problem, constraints and what success looks like. No cost.</p></div>
+                <div class="step"><h3>Scope &amp; proposal</h3><p>A short written scope with deliverables, schedule and pricing. NDAs welcome.</p></div>
+                <div class="step"><h3>Build &amp; review</h3><p>Iterative delivery with regular check-ins, so results are visible early.</p></div>
+                <div class="step"><h3>Handoff</h3><p>Code, tests, documentation and a walkthrough, so your team owns the result.</p></div>
+            </div>
+        </section>
+
+        <section class="cx-section" id="background">
+            <h2>Background</h2>
+            <p class="lead">Hands-on GNC and simulation experience across spacecraft, reentry vehicles and launch systems.</p>
+            <div class="bg-grid">
+                <div class="bio">
+                    <p>I'm a <strong>GNC and modeling, simulation &amp; analysis engineer</strong>. I've built flight simulations, Monte Carlo campaigns and GNC flight software across space stations, satellites, reentry capsules and launch vehicles, and I care about results that hold up in flight.</p>
+                    <p>I hold an MS in Aerospace Engineering (Astrodynamics &amp; Satellite Navigation) from <strong>CU Boulder</strong>, where I did spacecraft simulation research in Dr. Hanspeter Schaub's AVS Lab on the Basilisk framework, and studied Mechanical Engineering at <strong>Cornell</strong>.</p>
+                    <ul class="quals">
+                        <li><iconify-icon icon="mdi:check-circle-outline"></iconify-icon>U.S. citizen</li>
+                        <li><iconify-icon icon="mdi:check-circle-outline"></iconify-icon>Comfortable working under NDA and within your tools and processes</li>
+                        <li><iconify-icon icon="mdi:check-circle-outline"></iconify-icon>Remote, or on-site in the Los Angeles area</li>
+                    </ul>
+                </div>
+                <div>
+                    <ul class="orgs" aria-label="Engineering roles">
+                        <li>Anduril Industries<span>Modeling, Simulation &amp; Analysis</span></li>
+                        <li>Reflect Orbital<span>GNC Engineer</span></li>
+                        <li>Vast Space<span>GNC (2 internships)</span></li>
+                        <li>CU Boulder AVS Lab<span>Graduate Research</span></li>
+                        <li>Varda Space Industries<span>GNC Intern</span></li>
+                        <li>SpaceX<span>GNC Intern</span></li>
+                        <li>Blue Origin<span>Mission Design Intern</span></li>
+                        <li>NASA Glenn Research Center<span>Attitude Control Intern</span></li>
+                    </ul>
+                    <p class="orgs-note">Employment and research history, not client engagements. Consulting work is independent of these organizations.</p>
+                </div>
+            </div>
+            <div style="margin-top:28px">
+                <h3 style="font-size:15px;margin:0 0 12px;font-weight:600">Tools</h3>
+                <div class="stack">
+                    <span class="tag">C++</span><span class="tag">Python</span><span class="tag">MATLAB &amp; Simulink</span><span class="tag">Julia</span><span class="tag">Rust</span><span class="tag">STK</span><span class="tag">Basilisk</span><span class="tag">CVXPY</span><span class="tag">GTest / pytest</span><span class="tag">CMake</span><span class="tag">Git &amp; GitHub Actions</span><span class="tag">AWS</span><span class="tag">Three.js</span>
+                </div>
+            </div>
+        </section>
+
+        <section class="cx-section" id="work">
+            <h2>Selected public work</h2>
+            <p class="lead">Open projects that show how I approach modeling, guidance and visualization.</p>
+            <div class="work-grid">
+                <a class="work-card" href="lcvx-landing.html">
+                    <img src="images/lcvx-landing-thumbnail.jpg" alt="Falcon 9-style booster landing on Mars in the LCVX replay" loading="lazy">
+                    <div><h3>Powered-descent guidance</h3><p>Lossless convexification, replayed in 3D</p></div>
+                </a>
+                <a class="work-card" href="attitude-dynamics.html">
+                    <img src="images/attitude-dynamics-thumbnail.jpg?v=2026-12-06" alt="Sputnik attitude visualization with body axes" loading="lazy">
+                    <div><h3>Attitude dynamics</h3><p>Quaternions, DCMs and kinematics</p></div>
+                </a>
+                <a class="work-card" href="orbital-elements.html">
+                    <img src="images/orbital-elements-thumbnail.jpg?v=2026-12-06" alt="3D orbital elements visualization" loading="lazy">
+                    <div><h3>Orbital elements</h3><p>Keplerian orbits with live propagation</p></div>
+                </a>
+                <a class="work-card" href="gnss.html">
+                    <img src="images/gnss-thumbnail.jpg" alt="Pseudorange circles from four GPS satellites" loading="lazy">
+                    <div><h3>How GNSS works</h3><p>Interactive satellite navigation course</p></div>
+                </a>
+            </div>
+        </section>
+
+        <section class="cta" id="contact">
+            <div>
+                <h2>Have a GNC or simulation problem?</h2>
+                <p>Tell me about your vehicle, the question you need answered and your timeline. I'll reply with whether I can help and how I'd approach it.</p>
+                <div class="contact-list">
+                    <a href="mailto:nnatsoulas@gmail.com?subject=Consulting%20inquiry"><iconify-icon icon="mdi:email-outline"></iconify-icon>nnatsoulas@gmail.com</a>
+                    <a href="https://www.linkedin.com/in/nicholasnatsoulas/" target="_blank" rel="noopener noreferrer"><iconify-icon icon="mdi:linkedin"></iconify-icon>LinkedIn</a>
+                    <a href="https://github.com/Natsoulas" target="_blank" rel="noopener noreferrer"><iconify-icon icon="mdi:github"></iconify-icon>GitHub</a>
+                    <span><iconify-icon icon="mdi:map-marker-outline"></iconify-icon>Los Angeles, CA</span>
+                </div>
+            </div>
+            <div class="cx-actions">
+                <a class="btn btn-primary" href="mailto:nnatsoulas@gmail.com?subject=Consulting%20inquiry"><iconify-icon icon="mdi:send-outline"></iconify-icon>Send an inquiry</a>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container-wide cx footer-inner">
+            <p>&copy; <span id="year">2026</span> Niko Natsoulas</p>
+            <div class="social-links">
+                <a href="mailto:nnatsoulas@gmail.com" aria-label="Email"><iconify-icon icon="mdi:email-outline"></iconify-icon></a>
+                <a href="https://github.com/Natsoulas" aria-label="GitHub" target="_blank" rel="noopener noreferrer"><iconify-icon icon="mdi:github"></iconify-icon></a>
+                <a href="https://www.linkedin.com/in/nicholasnatsoulas/" aria-label="LinkedIn" target="_blank" rel="noopener noreferrer"><iconify-icon icon="mdi:linkedin"></iconify-icon></a>
+                <a href="https://www.researchgate.net/profile/Nicholas-Natsoulas" aria-label="ResearchGate" target="_blank" rel="noopener noreferrer"><iconify-icon icon="simple-icons:researchgate"></iconify-icon></a>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>
