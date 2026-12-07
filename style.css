@@ -296,6 +296,7 @@ kbd {
     transition: border-color .2s ease, transform .2s ease;
 }
 .feature-card:hover { color: var(--text); border-color: var(--border-strong); transform: translateY(-2px); }
+.feature-card-wide { grid-column: 1 / -1; }
 .feature-card .feature-icon {
     width: 40px; height: 40px;
     border-radius: 10px;

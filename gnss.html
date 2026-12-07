@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>How GNSS Works — an interactive course · Niko Natsoulas</title>
+    <meta name="description" content="An interactive, graduate-level course on GNSS: ranging and clocks, PRN codes, acquisition, DLL/PLL tracking, multipath, error budgets, DOP and RAIM — with lab missions and problem sets.">
+    <meta name="theme-color" content="#0a0c10">
+    <link rel="canonical" href="https://nicholasnatsoulas.com/gnss.html">
+    <link rel="icon" href="images/favicon.ico" type="image/x-icon">
+    <script src="theme.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="gnss/gnss.css">
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+        }
+      }
+    </script>
+    <script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"></script>
+    <script>
+      window.MathJax = {
+        tex: { inlineMath: [['\\(', '\\)']], displayMath: [['$$', '$$']] },
+        chtml: { scale: 0.95 },
+      };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-SMHMGJKP9F"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-SMHMGJKP9F');
+    </script>
+</head>
+<body class="gnss-page">
+    <nav class="site-nav">
+        <div class="container-wide nav-inner">
+            <a href="index.html" class="brand"><span class="brand-mark">NN</span>Niko Natsoulas</a>
+            <div class="nav-links">
+                <a href="orbital-elements.html" class="nav-hide-sm">Orbits</a>
+                <a href="attitude-dynamics.html" class="nav-hide-sm">Attitude</a>
+                <a href="gnss.html" class="nav-hide-sm" aria-current="page">GNSS</a>
+                <a href="index.html">Home</a>
+                <button class="icon-btn theme-toggle" type="button" aria-label="Toggle light/dark theme">
+                    <iconify-icon class="icon-moon" icon="mdi:weather-night"></iconify-icon>
+                    <iconify-icon class="icon-sun" icon="mdi:white-balance-sunny"></iconify-icon>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="course-hud" aria-label="Course progress">
+        <div class="container-wide hud-inner">
+            <div class="hud-status">
+                <span class="hud-label">Receiver state</span>
+                <b class="hud-rank">Cold start</b>
+                <span class="hud-note"></span>
+            </div>
+            <div class="hud-bar"><div class="hud-fill"></div></div>
+            <span class="hud-xp">0 XP</span>
+            <nav class="hud-chapters">
+                <a class="hud-ch" data-ch="ch-ranging" href="#ch-ranging" title="Ranging &amp; the clock">1<span class="ch-pct"></span></a>
+                <a class="hud-ch" data-ch="ch-signals" href="#ch-signals" title="Spreading codes">2<span class="ch-pct"></span></a>
+                <a class="hud-ch" data-ch="ch-acq" href="#ch-acq" title="Acquisition">3<span class="ch-pct"></span></a>
+                <a class="hud-ch" data-ch="ch-dll" href="#ch-dll" title="Code tracking &amp; multipath">4<span class="ch-pct"></span></a>
+                <a class="hud-ch" data-ch="ch-pll" href="#ch-pll" title="Carrier tracking">5<span class="ch-pct"></span></a>
+                <a class="hud-ch" data-ch="ch-errors" href="#ch-errors" title="Error budget">6<span class="ch-pct"></span></a>
+                <a class="hud-ch" data-ch="ch-dop" href="#ch-dop" title="Geometry &amp; DOP">7<span class="ch-pct"></span></a>
+                <a class="hud-ch" data-ch="ch-raim" href="#ch-raim" title="Integrity (RAIM)">8<span class="ch-pct"></span></a>
+                <a class="hud-ch" data-ch="ch-beyond" href="#ch-beyond" title="DGNSS, RTK &amp; INS">9<span class="ch-pct"></span></a>
+            </nav>
+            <button class="hud-reset icon-btn" type="button" title="Reset progress" aria-label="Reset progress"><iconify-icon icon="mdi:restore"></iconify-icon></button>
+        </div>
+    </div>
+
+    <main class="container-wide">
+        <header class="page-header">
+            <p class="eyebrow">Interactive course · Satellite Navigation</p>
+            <h1 class="page-title">How GNSS Works</h1>
+            <p class="page-subtitle">A receiver in your pocket measures the time it takes radio signals to fall 20,000 km — to a few nanoseconds — using signals 20 dB below the noise. Nine chapters, each a lab you can break, with missions to complete and problem sets at the level of a graduate GNSS course.</p>
+        </header>
+
+        <section class="lab" id="hero-lab" aria-label="GPS constellation">
+            <div class="lab-viewport">
+                <div class="viz-hint"><iconify-icon icon="mdi:gesture-swipe"></iconify-icon><span class="hint-fine">Drag to orbit · scroll to zoom</span><span class="hint-coarse">Drag to orbit · pinch to zoom</span></div>
+            </div>
+            <div class="controls-overlay"><div class="fig-controls hero-controls"><div class="panel-title">GPS constellation · Walker 24/6/1</div></div></div>
+        </section>
+
+        <section class="syllabus">
+            <div class="prose">
+                <h2>How to use this course</h2>
+                <p>It follows the arc of Kaplan &amp; Hegarty's <em>Understanding GPS/GNSS</em> (3rd ed.): the navigation equations, then the signal, then what a receiver does to it, then everything that goes wrong, then how we bound it. Every chapter has three layers:</p>
+                <ul>
+                    <li><b>Explanation</b> — the idea first, then the equation. Symbols are colored to match the figure.</li>
+                    <li><b>Lab missions</b> <iconify-icon icon="mdi:flag-checkered"></iconify-icon> — goals you reach by manipulating the figure. They complete automatically.</li>
+                    <li><b>Problem set</b> <iconify-icon icon="mdi:pencil-ruler"></iconify-icon> — numeric problems with worked solutions, the kind you'd see on an exam.</li>
+                </ul>
+                <p>XP moves your "receiver" from <b>Cold start</b> to <b>RTK fixed</b>. Progress is saved in this browser.</p>
+            </div>
+            <div class="syl-grid">
+                <a class="syl" data-ch="ch-ranging" href="#ch-ranging"><span class="syl-n">01</span><b>Ranging &amp; the clock</b><small>K&amp;H §2.5–2.6</small><span class="ch-pct"></span></a>
+                <a class="syl" data-ch="ch-signals" href="#ch-signals"><span class="syl-n">02</span><b>Spreading codes</b><small>K&amp;H §2.4, §3.7</small><span class="ch-pct"></span></a>
+                <a class="syl" data-ch="ch-acq" href="#ch-acq"><span class="syl-n">03</span><b>Acquisition</b><small>K&amp;H §8.5</small><span class="ch-pct"></span></a>
+                <a class="syl" data-ch="ch-dll" href="#ch-dll"><span class="syl-n">04</span><b>Code tracking &amp; multipath</b><small>K&amp;H §8.7, 8.9, 9.5</small><span class="ch-pct"></span></a>
+                <a class="syl" data-ch="ch-pll" href="#ch-pll"><span class="syl-n">05</span><b>Carrier tracking</b><small>K&amp;H §8.6, 8.8–8.9</small><span class="ch-pct"></span></a>
+                <a class="syl" data-ch="ch-errors" href="#ch-errors"><span class="syl-n">06</span><b>The error budget</b><small>K&amp;H Ch. 10</small><span class="ch-pct"></span></a>
+                <a class="syl" data-ch="ch-dop" href="#ch-dop"><span class="syl-n">07</span><b>Geometry &amp; DOP</b><small>K&amp;H §11.2</small><span class="ch-pct"></span></a>
+                <a class="syl" data-ch="ch-raim" href="#ch-raim"><span class="syl-n">08</span><b>Integrity: RAIM</b><small>K&amp;H §11.4</small><span class="ch-pct"></span></a>
+                <a class="syl" data-ch="ch-beyond" href="#ch-beyond"><span class="syl-n">09</span><b>DGNSS, RTK &amp; INS</b><small>K&amp;H Ch. 12–13</small><span class="ch-pct"></span></a>
+            </div>
+        </section>
+
+        <!-- ================================================================ 1 -->
+        <section class="chapter" id="ch-ranging">
+            <header class="ch-head"><span class="ch-num">01</span><div><p class="eyebrow">Kaplan &amp; Hegarty §2.5–2.6</p><h2>Distance is time, and your clock is lying</h2></div></header>
+            <div class="prose">
+                <p>Each satellite carries an atomic clock and broadcasts, in effect, <em>"it is now \(t_s\) and I am at \(\mathbf{s}\)."</em> The receiver notes when that arrives on its own clock, multiplies the difference by \(c\), and gets a range. Three ranges in 3D pin you to the intersection of three spheres. Done?</p>
+                <p>Not quite. Light covers a meter in 3.3 ns. A good quartz oscillator drifts by microseconds per second; a millisecond-level offset is routine after power-on. The receiver's clock offset \(\class{c-red}{\delta t}\) adds the <em>same</em> error to every range, so what we really measure is a <b>pseudo</b>range:</p>
+                <p class="equation">$$\class{c-yel}{\rho_i} = \lVert \mathbf{s}_i - \mathbf{u} \rVert + c\,\class{c-red}{\delta t} + \varepsilon_i$$</p>
+                <p>The trick is to stop treating \(\class{c-red}{\delta t}\) as an error and start treating it as an <b>unknown</b>. In 3D that makes four unknowns \((x, y, z, c\delta t)\) — hence four satellites. The lab below is "Flatland": two coordinates plus the clock, so three satellites suffice.</p>
+            </div>
+            <figure class="figure">
+                <div class="fig-canvas tall"><canvas aria-label="Trilateration in a plane with clock bias"></canvas></div>
+                <div class="fig-controls"></div>
+                <div class="fig-hmatrix"></div>
+                <figcaption><b class="c-yel">Solid circles</b>: measured pseudoranges \(\rho_i\). <span class="dim">Faint dashed</span>: true ranges. With the clock solved, the <b>bright circles</b> have radius \(\rho_i - c\hat{\delta t}\). <b class="c-red">Red</b>: Gauss–Newton iterates \(x_0, x_1, \dots\) starting at Earth's center. Drag satellites and the receiver.</figcaption>
+            </figure>
+            <div class="missions-slot"></div>
+            <div class="prose">
+                <h3>Solving it: linearize and iterate</h3>
+                <p>The equations are nonlinear, but zoom in far enough (try the 500 km view) and every circle looks like a straight line. So guess a position \(\hat{\mathbf{x}}_k\), predict the pseudoranges, and fit the residuals with a linear model:</p>
+                <p class="equation">$$\underbrace{\rho_i - \hat\rho_i}_{\delta\rho_i} \approx \begin{bmatrix} -\hat{\mathbf{a}}_i^T & 1 \end{bmatrix} \begin{bmatrix} \delta\mathbf{u} \\ c\,\delta t \end{bmatrix}, \qquad \hat{\mathbf{a}}_i = \frac{\mathbf{s}_i - \hat{\mathbf{u}}}{\lVert \mathbf{s}_i - \hat{\mathbf{u}}\rVert}$$</p>
+                <p>Stack the rows into the geometry matrix \(H\) and solve by least squares, \(\delta\mathbf{x} = (H^TH)^{-1}H^T\delta\boldsymbol{\rho}\), then repeat. From Earth's center it converges in 4–6 iterations because the satellites are so far away that the line-of-sight vectors barely change. With more satellites than unknowns, the residuals no longer vanish — and that leftover is information we'll use for integrity in Chapter 8.</p>
+                <p><b>Velocity</b> works the same way (§2.6): differentiate the pseudorange and the carrier Doppler gives \(\dot\rho_i = -\hat{\mathbf{a}}_i^T(\mathbf{v}_s - \mathbf{v}_u) + c\,\dot{\delta t}\). Same \(H\); the fourth unknown becomes the clock <em>drift</em>.</p>
+            </div>
+            <details class="cheat"><summary>Exam sheet — Chapter 1</summary>
+                <ul>
+                    <li>\(\rho = r + c(\delta t_u - \delta t^s) + I + T + \varepsilon\); 1 µs ↔ 299.8 m; 1 ns ↔ 30 cm.</li>
+                    <li>Rows of \(H\): \([-\hat{\mathbf{a}}^T,\ 1]\). LS: \(\delta\mathbf{x} = (H^TH)^{-1}H^T\delta\boldsymbol\rho\); WLS with \(W = R^{-1}\).</li>
+                    <li>Signal transit ≈ 67–86 ms; correct for Earth rotation (Sagnac) when solving in ECEF.</li>
+                    <li>Velocity from Doppler: same \(H\), unknowns \((\mathbf{v}_u, c\dot{\delta t})\).</li>
+                </ul>
+            </details>
+            <div class="pset-slot"></div>
+        </section>
+
+        <!-- ================================================================ 2 -->
+        <section class="chapter" id="ch-signals">
+            <header class="ch-head"><span class="ch-num">02</span><div><p class="eyebrow">Kaplan &amp; Hegarty §2.4, §3.7</p><h2>How do you time a whisper?</h2></div></header>
+            <div class="prose">
+                <p>A GPS satellite radiates about 27 dBW EIRP (~500 W) toward Earth from 20,000 km. The specified minimum on the ground is −158.5 dBW for L1 C/A (Kaplan Table 3.15), while the thermal noise in the 2 MHz signal bandwidth is about −141 dBW. <b>The signal is ~17–20 dB below the noise.</b> You can't see it on a spectrum analyzer. So how do you time its arrival to nanoseconds?</p>
+                <p>You know exactly what it looks like. Each satellite multiplies its carrier by a pseudorandom ±1 sequence — for L1 C/A, a 1023-chip Gold code at 1.023 Mchip/s, repeating every millisecond. The receiver generates the same code, slides it in time, multiplies, and adds:</p>
+                <p class="equation">$$\class{c-yel}{R(\hat\tau)} = \frac{1}{T}\int_0^{T} \class{c-blue}{r(t)}\; c(t - \hat\tau)\,dt$$</p>
+                <p>When the replica is misaligned, the product is a coin-flip sequence and averages to ~0. When aligned, every chip multiplies to +1 and the sum adds up coherently — while the noise only grows as \(\sqrt{N}\). That's a processing gain of \(10\log_{10}1023 \approx 30\) dB, more than enough to lift the signal out of the noise.</p>
+            </div>
+            <figure class="figure">
+                <div class="fig-canvas tall"><canvas aria-label="Code correlation"></canvas></div>
+                <div class="fig-controls"></div>
+                <figcaption>The <b class="c-blue">received</b> code (PRN 7) arrives with an unknown delay. Slide the <b class="c-yel">replica</b>; the <b>product</b> is green where chips agree, red where they don't. Drop the SNR until the received waveform is pure noise — the peak survives.</figcaption>
+            </figure>
+            <div class="missions-slot"></div>
+            <div class="prose">
+                <h3>Why the triangle matters</h3>
+                <p>For rectangular chips, \(R(\tau)\) is a triangle one chip wide on each side: \(R(\tau) = 1 - |\tau|/T_c\). Its slope is what lets a tracking loop measure delay (Chapter 4), and its width sets how much a reflection can bias it. The power spectrum is the Fourier transform, \(S(f) = T_c\,\mathrm{sinc}^2(\pi f T_c)\), with first nulls at ±1.023 MHz. Sharper correlation peak ⇔ more power at high frequency (larger RMS bandwidth) ⇔ better ranging. That's why L5 uses a 10× chip rate and Galileo/L1C use <b>BOC</b> modulation, which multiplies the code by a square-wave subcarrier and pushes power away from the band center.</p>
+                <p><b>Gold codes</b> come from XORing two 10-stage maximal-length LFSRs (\(G_1 = 1 + x^3 + x^{10}\), \(G_2 = 1 + x^2 + x^3 + x^6 + x^8 + x^9 + x^{10}\)), with each PRN selecting a different delay of \(G_2\). Their off-peak auto- and cross-correlations take only three values, \(\{-1, -65, 63\}/1023\) — the basis of CDMA: every satellite shares one frequency and the code picks out who's talking. (The codes in this lab are the real ones, generated per IS-GPS-200.)</p>
+            </div>
+            <details class="cheat"><summary>Exam sheet — Chapter 2</summary>
+                <ul>
+                    <li>C/A: 1023 chips, 1.023 MHz, 1 ms period, chip = 293.05 m; P(Y)/L5: 10.23 MHz, chip = 29.3 m.</li>
+                    <li>BPSK-R(n): \(R(\tau)\) triangle, \(S(f)=T_c\,\mathrm{sinc}^2(\pi fT_c)\). BOC(m,n): split spectrum, multi-peaked \(R\).</li>
+                    <li>Nav data on C/A: 50 bps (20 ms bits). Modern signals add dataless pilots and secondary codes.</li>
+                    <li>Code Doppler = carrier Doppler × \(R_c/f_c\) (1/1540 on L1 C/A).</li>
+                </ul>
+            </details>
+            <div class="pset-slot"></div>
+        </section>
+
+        <!-- ================================================================ 3 -->
+        <section class="chapter" id="ch-acq">
+            <header class="ch-head"><span class="ch-num">03</span><div><p class="eyebrow">Kaplan &amp; Hegarty §8.5</p><h2>Acquisition: a search in two dimensions</h2></div></header>
+            <div class="prose">
+                <p>At power-on the receiver doesn't know the code phase (1023 chips of uncertainty) <em>or</em> the Doppler (±5 kHz for a static user, from satellite motion alone; more for a moving one, plus the receiver oscillator's error). The carrier must be wiped off before correlating, and a frequency error \(\Delta f\) rotates the correlator output during the integration time \(T\), attenuating it:</p>
+                <p class="equation">$$|\mathbb{E}[I + jQ]| \propto \left|R(\Delta\tau)\right|\, \left|\mathrm{sinc}(\pi\,\Delta f\,T)\right|$$</p>
+                <p>So the search is a grid: code phase in half-chip steps, Doppler in bins of roughly \(1/(2T)\). Each cell produces \(|I + jQ|^2\), and a cell crossing the threshold is declared a detection. Under noise alone that statistic is exponential (χ² with 2 degrees of freedom); with signal, the peak is about \(T\cdot C/N_0\) above the floor.</p>
+                <p>Here's the tension. Longer \(T\) raises the peak linearly — but narrows the sinc, so you need proportionally more Doppler bins, and a data-bit flip can cancel your sum after 20 ms. <b>Non-coherent</b> integration (averaging \(K\) powers) avoids both but loses efficiency to squaring loss. Real receivers mix both, and assisted-GNSS (§13.4) shrinks the search with a priori time and position.</p>
+                <p>One more trap. Gold-code cross-correlation is only about −24 dB (65/1023). Integrate long enough and a <em>strong</em> satellite's sidelobe can cross the threshold while you search for a weak — or absent — one. This <b>near–far problem</b> is why high-sensitivity receivers validate detections and cancel strong signals.</p>
+            </div>
+            <figure class="figure">
+                <div class="fig-canvas tall"><canvas aria-label="Acquisition search heat map"></canvas></div>
+                <div class="fig-controls"></div>
+                <figcaption>Heat map: correlator power over code phase × Doppler for the PRN you search for (max-pooled to screen pixels). Below: the slice through the strongest Doppler bin against a threshold set for \(P_{fa} \approx 10^{-7}\) per cell. Six satellites are in view at different C/N₀.</figcaption>
+            </figure>
+            <div class="missions-slot"></div>
+            <details class="cheat"><summary>Exam sheet — Chapter 3</summary>
+                <ul>
+                    <li>Post-correlation SNR (coherent) ≈ \(T\cdot C/N_0\). 40 dB-Hz × 1 ms → 10 dB.</li>
+                    <li>Doppler bin ≈ \(1/(2T)\) to \(2/(3T)\); straddle loss ≤ 0.9 dB at \(1/(2T)\).</li>
+                    <li>Cells = (code phases) × (Doppler bins); search time scales with both. FFT-based parallel code search does all code phases at once.</li>
+                    <li>Threshold from \(P_{fa}\): for \(K\) non-coherent sums, noise power ~ χ²(2K)/(2K).</li>
+                </ul>
+            </details>
+            <div class="pset-slot"></div>
+        </section>
+
+        <!-- ================================================================ 4 -->
+        <section class="chapter" id="ch-dll">
+            <header class="ch-head"><span class="ch-num">04</span><div><p class="eyebrow">Kaplan &amp; Hegarty §8.7, §8.9, §9.5</p><h2>Code tracking: balance on a triangle</h2></div></header>
+            <div class="prose">
+                <p>Acquisition finds the peak to half a chip (~150 m). To do better, a <b>delay-lock loop</b> runs two extra correlators, <b class="c-green">Early</b> and <b class="c-green">Late</b>, spaced \(d\) chips apart around the <b>Prompt</b>. If the replica is late, Early sits higher on the triangle than Late; the discriminator \(D = |E|^2 - |L|^2\) is a signed error and the loop steers to \(D = 0\), where E and L balance on either side of the peak.</p>
+                <p>The noise on that balance point, from Kaplan's eq. 8.90 (the BPSK-R form of eq. 8.87) for a non-coherent early-minus-late power DLL with a wide front-end, is</p>
+                <p class="equation">$$\sigma_{\text{DLL}} = \sqrt{\frac{B_n\, d}{2\,C/N_0}\left[1 + \frac{2}{T\,C/N_0\,(2 - d)}\right]}\ \text{chips}$$</p>
+                <p>Narrow the correlators, narrow the loop, or raise C/N₀. But noise is not the main enemy near buildings, ground, or an airframe. <b>Multipath</b> is: a reflection arrives later, with relative amplitude \(\alpha\) and phase \(\varphi\), and adds a delayed triangle. The loop balances on the distorted <b class="c-yel">composite</b> and the pseudorange is biased.</p>
+            </div>
+            <figure class="figure">
+                <div class="fig-canvas tall"><canvas aria-label="DLL correlator and multipath envelope"></canvas></div>
+                <div class="fig-controls"></div>
+                <figcaption>Left: <b class="c-blue">direct</b>, <b class="c-red">reflected</b> and <b class="c-yel">composite</b> correlation with E/P/L at the lock point. Right: the multipath error envelope — the band of bias for in-phase (φ = 0°) and out-of-phase (180°) reflections versus excess delay. Switch to L5 and watch it collapse.</figcaption>
+            </figure>
+            <div class="missions-slot"></div>
+            <div class="prose">
+                <p>Three things to notice in the envelope. (1) Errors vanish once the excess delay exceeds about \(1 + d/2\) chips — the reflection is resolved. (2) The narrow correlator (\(d = 0.1\)) clips the envelope for medium delays, but not for short ones. (3) Short-delay multipath — like an aircraft's own fuselage, with delays under 20 ns and \(\alpha < 0.3\) per Kaplan §9.5.1 — is essentially unresolvable by any correlator. Only a higher chipping rate, antenna design, or averaging over changing geometry helps.</p>
+                <p>The carrier offers a second, far more precise measurement (next chapter), which is why receivers <b>carrier-smooth</b> the code (Hatch filter, §8.10.4, eq. 8.105): \(\hat\rho_k = \tfrac{1}{M}\rho_k + \tfrac{M-1}{M}(\hat\rho_{k-1} + \Delta\phi_k)\).</p>
+            </div>
+            <details class="cheat"><summary>Exam sheet — Chapter 4</summary>
+                <ul>
+                    <li>EML power discriminator; σ in meters = σ(chips) × chip length.</li>
+                    <li>Multipath bias depends on α, excess delay, φ, d, and front-end bandwidth; maximum near δ ≈ d/2…1 chip; zero beyond ≈ 1 + d/2.</li>
+                    <li>Carrier-aided DLL removes code dynamics so \(B_n\) can be ~0.1–1 Hz.</li>
+                </ul>
+            </details>
+            <div class="pset-slot"></div>
+        </section>
+
+        <!-- ================================================================ 5 -->
+        <section class="chapter" id="ch-pll">
+            <header class="ch-head"><span class="ch-num">05</span><div><p class="eyebrow">Kaplan &amp; Hegarty §8.6, §8.8–8.9</p><h2>Carrier tracking: millimeters, if you can hold on</h2></div></header>
+            <div class="prose">
+                <p>The L1 carrier wavelength is 19 cm. Track its phase to a few degrees and you have a range measurement good to a couple of <em>millimeters</em>, ambiguous by an integer number of cycles. A <b>Costas loop</b> does it with \(\theta = \arctan(Q/I)\), which is blind to the 180° flips from nav data — so its stable points repeat every half-cycle and its pull-in range is ±90°.</p>
+                <p>Kaplan's rule of thumb (§8.9.1): the loop stays locked if</p>
+                <p class="equation">$$3\sigma_{\text{PLL}} = 3\sqrt{\sigma_{t}^2 + \sigma_v^2 + \theta_A^2} + \theta_e \le 45^\circ$$</p>
+                <p>with thermal jitter \(\sigma_t = \frac{180}{\pi}\sqrt{\frac{B_n}{C/N_0}\left(1 + \frac{1}{2T\,C/N_0}\right)}\), oscillator Allan-deviation jitter \(\theta_A \propto \sigma_A(\tau) f_L / B_n\), and the steady-state dynamic stress error of an \(n\)th-order loop, \(\theta_e \propto (d^nR/dt^n)/B_n^{\,n}\). Every term pulls \(B_n\) in a different direction: noise wants it narrow, dynamics want it wide, and the clock wants it wide too. <b>External velocity aiding</b> (§13.2.8) removes the dynamics term so the loop can be narrow — until oscillator noise and INS error take over.</p>
+            </div>
+            <figure class="figure">
+                <div class="fig-canvas tall"><canvas aria-label="PLL simulation"></canvas></div>
+                <div class="fig-controls"></div>
+                <figcaption>A 1 kHz Costas PLL (Kaplan's standard 2nd/3rd-order loop filters) simulated against a line-of-sight acceleration profile with real thermal noise and a random-walk oscillator. <b class="c-yel">Phase error</b> leaving its ±90° lane is a cycle slip. The readout shows the analytic budget next to the simulation.</figcaption>
+            </figure>
+            <div class="missions-slot"></div>
+            <details class="cheat"><summary>Exam sheet — Chapter 5</summary>
+                <ul>
+                    <li>Costas: 3σ ≤ 45°; pure PLL (pilot): 3σ ≤ 90°. FLL more robust (tolerates ~tens of Hz) but noisier.</li>
+                    <li>2nd order: \(\theta_e = 0.2809\,\ddot R/B_n^2\); 3rd order: \(\theta_e = 0.4828\,\dddot R/B_n^3\) (deg, with R in deg/s^n).</li>
+                    <li>Thermal σ is independent of code and loop order — only C/N₀, \(B_n\), T.</li>
+                    <li>g-sensitivity: \(\Delta f = S_g f_L G\), common to all channels.</li>
+                </ul>
+            </details>
+            <div class="pset-slot"></div>
+        </section>
+
+        <!-- ================================================================ 6 -->
+        <section class="chapter" id="ch-errors">
+            <header class="ch-head"><span class="ch-num">06</span><div><p class="eyebrow">Kaplan &amp; Hegarty Ch. 10</p><h2>The error budget</h2></div></header>
+            <div class="prose">
+                <p>Even with perfect tracking, the pseudorange carries errors from the satellite, the medium, and the receiver. If they're independent and zero-mean, they add in quadrature to the <b>user equivalent range error</b> (UERE). Kaplan's Tables 10.3 (dual-frequency) and 10.4 (single-frequency) give modern values — and one entry dwarfs the rest for the single-frequency user.</p>
+                <p>The <b>ionosphere</b> is a dispersive plasma: group delay is \(I = 40.3\,\mathrm{TEC}/f^2\) meters (TEC in electrons/m²; 1 TECU = 10¹⁶). Because it scales as \(1/f^2\), two frequencies let you solve for it — the ionosphere-free combination
+                $$\rho_{IF} = \frac{f_1^2\rho_1 - f_2^2\rho_2}{f_1^2 - f_2^2}$$
+                cancels first-order iono at the cost of amplifying noise by \(\sqrt{f_1^4 + f_2^4}/(f_1^2 - f_2^2)\) ≈ 2.6–3. The <b>troposphere</b> is non-dispersive (~2.4 m at zenith, mostly dry and well modeled), so it must be modeled, not measured. Both grow at low elevation through mapping functions.</p>
+            </div>
+            <figure class="figure">
+                <div class="fig-canvas tall"><canvas aria-label="Error budget"></canvas></div>
+                <div class="fig-controls"></div>
+                <figcaption>Left: Kaplan Table 10.3/10.4 components (adjustable), RSS UERE, and each term's share of the variance. Right: first-order slant iono delay vs carrier frequency, using a 350 km thin-shell obliquity factor. UERE feeds the DOP lab in Chapter 7.</figcaption>
+            </figure>
+            <div class="missions-slot"></div>
+            <details class="cheat"><summary>Exam sheet — Chapter 6</summary>
+                <ul>
+                    <li>Dual-freq UERE ≈ 0.6 m; single-freq ≈ 7.0 m (iono residual after Klobuchar ~50%).</li>
+                    <li>\(I_{L1}\) ≈ 0.162 m/TECU; \(I_{L2}/I_{L1} = (f_1/f_2)^2 = 1.647\); \(I_{L5}/I_{L1} = 1.793\).</li>
+                    <li>Carrier phase sees \(-I\) (phase advance), code sees \(+I\) — code-minus-carrier divergence = 2I.</li>
+                    <li>Relativity: −38 µs/day net clock rate (pre-corrected in the oscillator) + eccentricity term \(F e\sqrt{a}\sin E\).</li>
+                </ul>
+            </details>
+            <div class="pset-slot"></div>
+        </section>
+
+        <!-- ================================================================ 7 -->
+        <section class="chapter" id="ch-dop">
+            <header class="ch-head"><span class="ch-num">07</span><div><p class="eyebrow">Kaplan &amp; Hegarty §11.2</p><h2>Geometry: same errors, different answers</h2></div></header>
+            <div class="prose">
+                <p>If the pseudorange errors are independent with variance \(\sigma^2_{\text{UERE}}\), the least-squares solution has covariance</p>
+                <p class="equation">$$\mathrm{cov}(\delta\mathbf{x}) = \sigma^2_{\text{UERE}}\,(H^TH)^{-1}, \qquad \mathrm{PDOP} = \sqrt{Q_{EE} + Q_{NN} + Q_{UU}}$$</p>
+                <p>Dilution of precision is pure geometry: it says how much the range errors get amplified on the way to position. Satellites bunched together give nearly parallel lines of sight — the columns of \(H\) become nearly dependent and \((H^TH)^{-1}\) blows up. And because a ground user only sees satellites <em>above</em> the horizon, the vertical column (\(-\sin el\)) is correlated with the clock column (all ones). That's why VDOP is usually worse than HDOP, and why a good clock (or clock coasting) improves height.</p>
+            </div>
+            <figure class="figure">
+                <div class="fig-canvas tall"><canvas aria-label="Sky plot and position error scatter"></canvas></div>
+                <div class="fig-controls"></div>
+                <figcaption>Left: sky plot (zenith at center). Right: 600 Monte-Carlo fixes \(\delta\mathbf{x} = (H^TH)^{-1}H^T\boldsymbol\varepsilon\) in east/north with the <b class="c-yel">1σ and 95%</b> error ellipses, and the vertical errors in <b class="c-green">green</b>. The constellation view shares receiver location and time with the 3D globe at the top.</figcaption>
+            </figure>
+            <div class="missions-slot"></div>
+            <details class="cheat"><summary>Exam sheet — Chapter 7</summary>
+                <ul>
+                    <li>\(Q = (H^TH)^{-1}\); GDOP² = PDOP² + TDOP²; PDOP² = HDOP² + VDOP² (in ENU).</li>
+                    <li>Best 4: one at zenith + three spread low in azimuth. Adding satellites never increases DOP.</li>
+                    <li>Caveat (§11.2.2): correlated errors (e.g. single-freq iono) violate the assumption; DOP × UERE then overstates error.</li>
+                </ul>
+            </details>
+            <div class="pset-slot"></div>
+        </section>
+
+        <!-- ================================================================ 8 -->
+        <section class="chapter" id="ch-raim">
+            <header class="ch-head"><span class="ch-num">08</span><div><p class="eyebrow">Kaplan &amp; Hegarty §11.4</p><h2>Integrity: catching a satellite in a lie</h2></div></header>
+            <div class="prose">
+                <p>Accuracy is about the typical day. <b>Integrity</b> is about the worst one: a satellite clock that runs away, a bad ephemeris upload. Aviation needs to know within seconds when the position can't be trusted. Receiver Autonomous Integrity Monitoring uses the one thing the receiver has for free: redundancy.</p>
+                <p>With \(N > 4\) satellites the least-squares residuals \(\mathbf{r} = (I - H(H^TH)^{-1}H^T)\,\boldsymbol\rho\) live in an \((N-4)\)-dimensional space that position and clock can't explain. With no fault, \(\mathrm{SSE}/\sigma^2 \sim \chi^2_{N-4}\). A bias \(b\) on satellite \(i\) adds a non-centrality \(b^2 S_{ii}/\sigma^2\), where \(S = I - H(H^TH)^{-1}H^T\). Pick a threshold for your false-alarm rate, and you have detection. Exclude the satellite with the largest normalized residual \(r_i/(\sigma\sqrt{S_{ii}})\) and re-test, and you have exclusion.</p>
+                <p>The catch: if \(S_{ii}\) is small, a fault on that satellite barely moves the residuals while still dragging the position. Its <b>slope</b> — position error per unit of test statistic — sizes the protection level. Some faults hide.</p>
+            </div>
+            <figure class="figure">
+                <div class="fig-canvas tall"><canvas aria-label="RAIM residual test"></canvas></div>
+                <div class="fig-controls"></div>
+                <figcaption>A snapshot of the constellation (σ = 1 m per range). Inject a fault, or press <b>Mystery fault</b> and find the liar by clicking satellites (sky plot or bars) to exclude them. Bars show normalized residuals; red beyond ±3.</figcaption>
+            </figure>
+            <div class="missions-slot"></div>
+            <details class="cheat"><summary>Exam sheet — Chapter 8</summary>
+                <ul>
+                    <li>Detection N ≥ 5, exclusion N ≥ 6. Test: SSE/σ² vs χ²(N−4) at \(P_{fa}\).</li>
+                    <li>HPL ≈ max slope × \(\sqrt{\lambda}\) (the non-centrality that meets \(P_{md}\)).</li>
+                    <li>ARAIM extends this to multi-constellation, multiple faults and an integrity support message.</li>
+                </ul>
+            </details>
+            <div class="pset-slot"></div>
+        </section>
+
+        <!-- ================================================================ 9 -->
+        <section class="chapter" id="ch-beyond">
+            <header class="ch-head"><span class="ch-num">09</span><div><p class="eyebrow">Kaplan &amp; Hegarty Ch. 12–13</p><h2>Beyond standalone: differencing, carrier phase and inertial</h2></div></header>
+            <div class="prose">
+                <p><b>Differential GNSS.</b> Most of the error budget is common to nearby receivers: satellite clock and orbit exactly, iono and tropo over short baselines. A reference station at a known location measures those errors and broadcasts corrections (RTCM SC-104). Differencing two receivers' measurements of the same satellite (<em>single difference</em>) removes the satellite clock; differencing again across two satellites (<em>double difference</em>) removes both receiver clocks.</p>
+                <p><b>RTK.</b> Do that on carrier phase, \(\Phi = r + c\,\delta t - I + T + \lambda N + \epsilon\), and what's left is geometry plus <em>integer</em> ambiguities \(N\). Resolve them (LAMBDA, wide-lane combinations with \(\lambda_{WL} = c/(f_1 - f_2) = 86\) cm) and you have centimeters. <b>PPP</b> gets there without a nearby base using precise orbits/clocks and longer convergence.</p>
+                <p><b>Inertial integration</b> (Ch. 13). GNSS is accurate but slow and fragile; an INS is smooth and fast but drifts. A Kalman filter blends them. <em>Loosely coupled</em> feeds the receiver's PVT (watch for time-correlated errors if the receiver filters internally); <em>tightly coupled</em> feeds raw pseudoranges and range-rates, working with fewer than four satellites; <em>deeply coupled</em> closes the loop back into tracking — the aiding you saw in Chapter 5.</p>
+            </div>
+            <details class="cheat"><summary>Exam sheet — Chapter 9</summary>
+                <ul>
+                    <li>SD removes satellite clock; DD removes receiver clocks; residual iono/tropo grows with baseline (~1 ppm).</li>
+                    <li>Wide-lane 86.2 cm, narrow-lane 10.7 cm, L1 19.0 cm, L2 24.4 cm.</li>
+                    <li>17-state GPS/INS KF: 9 nav + 6 IMU bias + 2 clock. PLL aiding needs ≲ 5 mm/s LOS velocity accuracy.</li>
+                </ul>
+            </details>
+            <div class="pset-slot"></div>
+        </section>
+
+        <section class="explanations refs">
+            <h2>References</h2>
+            <ul>
+                <li>E. D. Kaplan &amp; C. J. Hegarty (eds.), <em>Understanding GPS/GNSS: Principles and Applications</em>, 3rd ed., Artech House, 2017 — chapter references throughout follow this text.</li>
+                <li>P. Misra &amp; P. Enge, <em>Global Positioning System: Signals, Measurements, and Performance</em>, 2nd ed., Ganga-Jamuna, 2011.</li>
+                <li>IS-GPS-200 — the C/A code generator here reproduces its G1/G2 register taps and phase assignments.</li>
+            </ul>
+            <p class="dim">Simplifications: a 24-satellite Walker constellation stands in for the real almanac; correlators assume infinite front-end bandwidth; the PLL simulation omits vibration and data-bit effects; Flatland is, well, flat.</p>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container-wide footer-inner">
+            <p>&copy; <span id="year">2026</span> Niko Natsoulas</p>
+            <div class="social-links">
+                <a href="mailto:nnatsoulas@gmail.com" aria-label="Email"><iconify-icon icon="mdi:email-outline"></iconify-icon></a>
+                <a href="https://github.com/Natsoulas" aria-label="GitHub" target="_blank" rel="noopener noreferrer"><iconify-icon icon="mdi:github"></iconify-icon></a>
+                <a href="https://www.linkedin.com/in/nicholasnatsoulas/" aria-label="LinkedIn" target="_blank" rel="noopener noreferrer"><iconify-icon icon="mdi:linkedin"></iconify-icon></a>
+                <a href="https://www.researchgate.net/profile/Nicholas-Natsoulas" aria-label="ResearchGate" target="_blank" rel="noopener noreferrer"><iconify-icon icon="simple-icons:researchgate"></iconify-icon></a>
+            </div>
+        </div>
+    </footer>
+
+    <script type="module" src="gnss/main.js"></script>
+</body>
+</html>
