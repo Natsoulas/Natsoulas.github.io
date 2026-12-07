@@ -13,7 +13,15 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
+          "lil-gui": "https://cdn.jsdelivr.net/npm/lil-gui@0.20.0/dist/lil-gui.esm.min.js"
+        }
+      }
+    </script>
     <script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"></script>
     <script>
       window.MathJax = { chtml: { scale: 0.95 } };
@@ -52,70 +60,19 @@
         </header>
 
         <section class="lab" aria-label="Orbital elements visualization">
-            <div id="orbit-visualization" class="lab-viewport"></div>
-            <div class="controls-overlay">
-                <div class="controls-columns">
-                    <div class="view-controls">
-                        <h3>View</h3>
-                        <label class="toggle-row" for="autopan-toggle">
-                            <input type="checkbox" id="autopan-toggle" checked>
-                            Auto-pan camera
-                        </label>
-                            <div class="slider-group">
-                                <label for="horizontal-angle">Horizontal angle</label>
-                                <input type="range" id="horizontal-angle" min="-180" max="180" value="0">
-                                <span class="slider-value" id="horizontal-angle-value">0°</span>
-                            </div>
-                            <div class="slider-group">
-                                <label for="vertical-angle">Vertical angle</label>
-                                <input type="range" id="vertical-angle" min="-180" max="180" value="0">
-                                <span class="slider-value" id="vertical-angle-value">0°</span>
-                            </div>
-                    </div>
-                    <div class="orbital-controls">
-                        <h3>Orbital elements</h3>
-                            <div class="slider-group">
-                                <label for="semi-major-axis">Semi-major axis a [AU]</label>
-                                <input type="range" id="semi-major-axis" min="1" max="10" step="0.1" value="5">
-                                <span class="slider-value" id="semi-major-axis-value">5.0</span>
-                            </div>
-                            <div class="slider-group">
-                                <label for="eccentricity">Eccentricity e</label>
-                                <input type="range" id="eccentricity" min="0" max="0.99" step="0.01" value="0">
-                                <span class="slider-value" id="eccentricity-value">0.00</span>
-                            </div>
-                            <div class="slider-group">
-                                <label for="inclination">Inclination i [°]</label>
-                                <input type="range" id="inclination" min="0" max="180" step="1" value="0">
-                                <span class="slider-value" id="inclination-value">0°</span>
-                            </div>
-                            <div class="slider-group">
-                                <label for="raan">RAAN Ω [°]</label>
-                                <input type="range" id="raan" min="0" max="360" step="1" value="0">
-                                <span class="slider-value" id="raan-value">0°</span>
-                            </div>
-                            <div class="slider-group">
-                                <label for="arg-periapsis">Argument of periapsis ω [°]</label>
-                                <input type="range" id="arg-periapsis" min="0" max="360" step="1" value="0">
-                                <span class="slider-value" id="arg-periapsis-value">0°</span>
-                            </div>
-                            <div class="slider-group">
-                                <label for="true-anomaly">True anomaly ν [°]</label>
-                                <input type="range" id="true-anomaly" min="0" max="360" step="1" value="0">
-                                <span class="slider-value" id="true-anomaly-value">0°</span>
-                            </div>
-                    </div>
-                </div>
+            <div id="orbit-visualization" class="lab-viewport">
+                <div class="viz-hint"><iconify-icon icon="mdi:gesture-swipe"></iconify-icon><span>Drag to orbit · scroll or pinch to zoom</span></div>
             </div>
+            <div class="controls-overlay" id="gui-container"></div>
         </section>
         <div class="legend" aria-label="Legend">
-            <span><i style="background:#ffff00"></i>Central body</span>
-            <span><i style="background:#ff00ff"></i>Satellite</span>
-            <span><i style="background:#00ffff"></i>Orbit</span>
-            <span><i style="background:#add8e6"></i>Reference plane</span>
-            <span><i style="background:#ffdab9"></i>Orbital plane</span>
-            <span><i style="background:#8a2be2"></i>Line of nodes</span>
-            <span><i style="background:#ffffff"></i>Periapsis</span>
+            <span><i style="background:#ffcf4a"></i>Central body</span>
+            <span><i style="background:#ff5cf0"></i>Satellite · ν</span>
+            <span><i style="background:#4dd8ff"></i>Orbit</span>
+            <span><i style="background:#7cb4ff"></i>Reference plane</span>
+            <span><i style="background:#ffb47a"></i>Orbital plane · i</span>
+            <span><i style="background:#b48cff"></i>Line of nodes · Ω</span>
+            <span><i style="background:#7ee787"></i>Arg. of periapsis ω</span>
         </div>
 
         <section class="explanations">
@@ -160,11 +117,11 @@
                     </div>
                     <div class="explanation-item">
                         <h3>Reference Plane</h3>
-                        <p>The light blue plane in the visualization, representing the fundamental plane of the coordinate system (e.g., Earth's equatorial plane).</p>
+                        <p>The blue gridded disk in the visualization, representing the fundamental plane of the coordinate system (e.g., Earth's equatorial plane).</p>
                     </div>
                     <div class="explanation-item">
                         <h3>Orbital Plane</h3>
-                        <p>The light orange plane containing the orbit. Its orientation is defined by the inclination and RAAN.</p>
+                        <p>The orange disk containing the orbit. Its orientation is defined by the inclination and RAAN.</p>
                     </div>
                     <div class="explanation-item">
                         <h3>Line of Nodes</h3>
@@ -174,7 +131,7 @@
                     </div>
                     <div class="explanation-item">
                         <h3>Periapsis</h3>
-                        <p>The point of closest approach to the central body in an elliptical orbit. Marked by a dashed white line in the visualization.</p>
+                        <p>The point of closest approach to the central body in an elliptical orbit. Marked by a dashed white line from the central body in the visualization.</p>
                         <p class="equation">$$r_p = a(1-e)$$</p>
                         <p>Where r<sub>p</sub> is the periapsis distance.</p>
                     </div>

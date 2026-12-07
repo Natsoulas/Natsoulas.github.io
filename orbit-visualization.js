@@ -1,529 +1,489 @@
-console.log("Orbit visualization script loaded");
+// Keplerian orbital elements — interactive 3D visualization
+// Three.js (MIT) + lil-gui (MIT). Physics frame: X toward the reference direction,
+// Z normal to the reference plane (Z is drawn "up").
 
-import * as THREE from 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.module.min.js';
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
+import { Line2 } from 'three/addons/lines/Line2.js';
+import { LineGeometry } from 'three/addons/lines/LineGeometry.js';
+import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
+import GUI from 'lil-gui';
+import { applyGuiTheme, makeStarfield, makeGlowTexture, onResize } from './viz-common.js';
 
-let scene, camera, renderer;
-let orbit, centralBody, satellite;
-let xAxis, yAxis, zAxis;
-let centralBodyLabel, satelliteLabel;
-let xyPlane, orbitalPlane, lineOfNodes;
-let xyPlaneLabel, orbitalPlaneLabel, lineOfNodesLabel;
-let periapsisLine, periapsisLabel;
-let orbitParams = {
-    a: 4.2,
-    e: 0.10,
-    i: 0,
-    raan: 0,
-    w: 0,
-    nu: 0
+const DEG = Math.PI / 180;
+const MU = 4 * Math.PI * Math.PI;           // Sun, AU^3 / yr^2
+const AU_PER_YR_TO_KMS = 4.740470463;
+
+const COLORS = {
+    orbit: 0x4dd8ff,
+    satellite: 0xff5cf0,
+    body: 0xffcf4a,
+    refPlane: 0x7cb4ff,
+    orbPlane: 0xffb47a,
+    nodes: 0xb48cff,
+    periapsis: 0xffffff,
+    x: 0xff5f57, y: 0x32d74b, z: 0x0a84ff,
+    argPeri: 0x7ee787,
 };
 
-let isAutopanning = true;
-let cameraAngleHorizontal = 0;
-let cameraAngleVertical = 0;
+const params = {
+    a: 4.2, e: 0.3, i: 35, raan: 40, argp: 60, nu: 30,
+    animate: true, speed: 1.0,
+    autoRotate: false,
+    showPlanes: true, showArcs: true, showLabels: true,
+    preset: 'Custom',
+};
+const readout = { period: '', rp: '', ra: '', r: '', v: '' };
+
+const container = document.getElementById('orbit-visualization');
+let renderer, labelRenderer, scene, camera, controls, gui;
+const lineMaterials = new Set();
+const resolution = new THREE.Vector2(1, 1);
+let dynamic;          // group rebuilt when the elements change
+let satellite, satLabel;
+let meanAnomaly = 0;
+
+/* ---------------- helpers ---------------- */
+
+function lineMat(color, width = 2, opts = {}) {
+    const m = new LineMaterial({ color, linewidth: width, transparent: true, ...opts });
+    m.resolution.copy(resolution);
+    lineMaterials.add(m);
+    return m;
+}
+
+function polyline(points, color, width, opts) {
+    const g = new LineGeometry();
+    g.setPositions(points.flatMap(p => [p.x, p.y, p.z]));
+    const line = new Line2(g, lineMat(color, width, opts));
+    if (opts && opts.dashed) line.computeLineDistances();
+    return line;
+}
+
+function label(text, cls, color) {
+    const el = document.createElement('div');
+    el.className = 'viz-label ' + (cls || '');
+    el.textContent = text;
+    if (color !== undefined) el.style.setProperty('--c', '#' + new THREE.Color(color).getHexString());
+    const obj = new CSS2DObject(el);
+    obj.center.set(0.5, 0.5);
+    return obj;
+}
+
+function rotation() {
+    // Perifocal -> inertial: R3(-Ω) R1(-i) R3(-ω)
+    return new THREE.Matrix4()
+        .makeRotationZ(params.raan * DEG)
+        .multiply(new THREE.Matrix4().makeRotationX(params.i * DEG))
+        .multiply(new THREE.Matrix4().makeRotationZ(params.argp * DEG));
+}
+
+function planeRotation() {
+    return new THREE.Matrix4()
+        .makeRotationZ(params.raan * DEG)
+        .multiply(new THREE.Matrix4().makeRotationX(params.i * DEG));
+}
+
+function radiusAt(nu) {
+    const p = params.a * (1 - params.e * params.e);
+    return p / (1 + params.e * Math.cos(nu));
+}
+
+function positionAt(nu, R = rotation()) {
+    const r = radiusAt(nu);
+    return new THREE.Vector3(r * Math.cos(nu), r * Math.sin(nu), 0).applyMatrix4(R);
+}
+
+function arc(radius, from, to, mapFn, color) {
+    const pts = [];
+    const n = Math.max(8, Math.ceil(Math.abs(to - from) / (2 * DEG)));
+    for (let k = 0; k <= n; k++) pts.push(mapFn(from + (to - from) * k / n, radius));
+    return polyline(pts, color, 2.5, { opacity: 0.95 });
+}
+
+function arrow(dir, length, color, text) {
+    const g = new THREE.Group();
+    const end = dir.clone().multiplyScalar(length);
+    g.add(polyline([new THREE.Vector3(), end.clone().multiplyScalar(0.96)], color, 2.5));
+    const head = new THREE.Mesh(
+        new THREE.ConeGeometry(0.14, 0.42, 24),
+        new THREE.MeshBasicMaterial({ color })
+    );
+    head.position.copy(end);
+    head.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
+    g.add(head);
+    const l = label(text, 'axis', color);
+    l.position.copy(dir.clone().multiplyScalar(length + 0.55));
+    g.add(l);
+    return g;
+}
+
+function disposeGroup(group) {
+    group.traverse(o => {
+        if (o.geometry) o.geometry.dispose();
+        if (o.material) {
+            lineMaterials.delete(o.material);
+            o.material.dispose();
+        }
+        if (o.isCSS2DObject) o.element.remove();
+    });
+}
+
+/* ---------------- scene ---------------- */
 
 function init() {
-    try {
-        scene = new THREE.Scene();
-        scene.background = new THREE.Color(0x000000); // Set background to black
-        camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
-        renderer = new THREE.WebGLRenderer({ antialias: true });
-        const visualizationElement = document.getElementById('orbit-visualization');
-        renderer.setSize(visualizationElement.clientWidth, visualizationElement.clientHeight);
-        visualizationElement.appendChild(renderer.domElement);
-
-        const centralBodyGeometry = new THREE.SphereGeometry(0.5, 32, 32);
-        const centralBodyMaterial = new THREE.MeshBasicMaterial({ color: 0xffff00 });
-        centralBody = new THREE.Mesh(centralBodyGeometry, centralBodyMaterial);
-        scene.add(centralBody);
-
-        // Add label for central body
-        centralBodyLabel = createMainLabel("Central Body", 0xffff00);
-        centralBodyLabel.position.set(0, -1, 0);
-        scene.add(centralBodyLabel);
-
-        const satelliteGeometry = new THREE.SphereGeometry(0.1, 16, 16);
-        const satelliteMaterial = new THREE.MeshBasicMaterial({ color: 0xFF00FF }); // Magenta color
-        satellite = new THREE.Mesh(satelliteGeometry, satelliteMaterial);
-        scene.add(satellite);
-
-        // Add label for satellite
-        satelliteLabel = createMainLabel("Satellite", 0xFF00FF);
-        scene.add(satelliteLabel);
-
-        // Add inertial basis vectors
-        const axisLength = 6; // Increased length for visibility
-        const axisWidth = 0.1; // Width of the axis lines
-        xAxis = createAxis(new THREE.Vector3(axisLength, 0, 0), 0xff0000, "X"); // Red
-        yAxis = createAxis(new THREE.Vector3(0, axisLength, 0), 0x00ff00, "Y"); // Green
-        zAxis = createAxis(new THREE.Vector3(0, 0, axisLength), 0x0000ff, "Z"); // Blue
-        scene.add(xAxis);
-        scene.add(yAxis);
-        scene.add(zAxis);
-
-        const aspect = visualizationElement.clientWidth / visualizationElement.clientHeight;
-        const fov = aspect < 1 ? 90 : 60; // Wider FOV for mobile (portrait)
-        camera = new THREE.PerspectiveCamera(fov, aspect, 0.1, 1000);
-
-        const cameraDistance = aspect < 1 ? 25 : 20; // Increased camera distance
-        camera.position.z = cameraDistance;
-
-        // Initialize slider values
-        document.getElementById('semi-major-axis').value = orbitParams.a;
-        document.getElementById('eccentricity').value = orbitParams.e;
-        updateSliderValues();
-
-        updateReferenceElements();
-        updateOrbit();
-        updatePeriapsisLine();
-        addEventListeners();
-        resizeVisualization();
-        window.addEventListener('resize', resizeVisualization);
-        animate();
-    } catch (error) {
-        console.error("Failed to initialize WebGL:", error);
-        const visualizationElement = document.getElementById('orbit-visualization');
-        visualizationElement.innerHTML = '<p>WebGL is not supported in your browser or hardware acceleration is disabled. Please try a different browser or enable hardware acceleration.</p>';
-    }
-}
-
-function createMainLabel(text, color) {
-    const canvas = document.createElement('canvas');
-    canvas.width = 1024;
-    canvas.height = 256;
-    const context = canvas.getContext('2d');
-    context.fillStyle = 'white';
-    context.font = 'Bold 120px Arial';
-    context.textAlign = 'center';
-    context.textBaseline = 'middle';
-    
-    context.fillText(text, 512, 128);
-    
-    context.strokeStyle = `#${color.toString(16).padStart(6, '0')}`;
-    context.lineWidth = 4;
-    context.strokeText(text, 512, 128);
-    
-    const texture = new THREE.CanvasTexture(canvas);
-    texture.minFilter = THREE.LinearFilter;
-    texture.magFilter = THREE.LinearFilter;
-    const material = new THREE.SpriteMaterial({ 
-        map: texture,
-        depthTest: false,
-        depthWrite: false,
-        transparent: true,
-        opacity: 0.9
-    });
-    const sprite = new THREE.Sprite(material);
-    sprite.scale.set(8, 2, 1);
-    sprite.renderOrder = 1000;
-    return sprite;
-}
-
-function createAxisLabel(text, color) {
-    const canvas = document.createElement('canvas');
-    canvas.width = 128;
-    canvas.height = 128;
-    const context = canvas.getContext('2d');
-    context.fillStyle = 'white';
-    context.font = 'Bold 100px Arial';
-    context.textAlign = 'center';
-    context.textBaseline = 'middle';
-    
-    context.fillText(text, 64, 64);
-    
-    context.strokeStyle = `#${color.toString(16).padStart(6, '0')}`;
-    context.lineWidth = 4;
-    context.strokeText(text, 64, 64);
-    
-    const texture = new THREE.CanvasTexture(canvas);
-    texture.minFilter = THREE.LinearFilter;
-    texture.magFilter = THREE.LinearFilter;
-    const material = new THREE.SpriteMaterial({ 
-        map: texture,
-        depthTest: false,
-        depthWrite: false,
-        transparent: true,
-        opacity: 1
-    });
-    const sprite = new THREE.Sprite(material);
-    sprite.scale.set(1, 1, 1);
-    sprite.renderOrder = 2000;
-    return sprite;
-}
-
-function createAxis(direction, color, label) {
-    const group = new THREE.Group();
-
-    // Create the axis line
-    const geometry = new THREE.CylinderGeometry(0.05, 0.05, direction.length(), 32);
-    const material = new THREE.MeshBasicMaterial({color: color});
-    const cylinder = new THREE.Mesh(geometry, material);
-    cylinder.position.copy(direction.clone().multiplyScalar(0.5));
-    cylinder.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), direction.clone().normalize());
-    group.add(cylinder);
-
-    // Create the axis arrow
-    const coneGeometry = new THREE.ConeGeometry(0.2, 0.5, 32);
-    const coneMaterial = new THREE.MeshBasicMaterial({color: color});
-    const cone = new THREE.Mesh(coneGeometry, coneMaterial);
-    cone.position.copy(direction);
-    cone.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), direction.clone().normalize());
-    group.add(cone);
-
-    // Create the axis label
-    const labelSprite = createAxisLabel(label, color);
-    labelSprite.position.copy(direction.clone().multiplyScalar(1.1));
-    group.add(labelSprite);
-
-    return group;
-}
-
-function fitCamera(width, height) {
-    const aspect = width / height || 1;
-    camera.aspect = aspect;
-    // Guarantee ~50° of horizontal view so the orbit fits on narrow/portrait screens.
-    const baseFov = 60;
-    const fitFov = 2 * Math.atan(Math.tan(25 * Math.PI / 180) / aspect) * 180 / Math.PI;
-    camera.fov = Math.min(Math.max(baseFov, fitFov), 100);
-    camera.updateProjectionMatrix();
-}
-
-function resizeVisualization() {
-    const visualization = document.getElementById('orbit-visualization');
-    if (!visualization || !renderer || !camera) return;
-    const width = Math.max(visualization.clientWidth, 1);
-    const height = Math.max(visualization.clientHeight, 1);
+    renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.05;
+    container.appendChild(renderer.domElement);
+
+    labelRenderer = new CSS2DRenderer();
+    labelRenderer.domElement.className = 'viz-labels';
+    container.appendChild(labelRenderer.domElement);
+
+    scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x05070b);
+    scene.add(makeStarfield(THREE, 1800, 400));
+
+    camera = new THREE.PerspectiveCamera(45, 1, 0.1, 2000);
+    camera.up.set(0, 0, 1);
+    resetView();
+
+    controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.08;
+    controls.minDistance = 4;
+    controls.maxDistance = 120;
+    controls.autoRotateSpeed = 0.6;
+    controls.enablePan = false;
+
+    scene.add(new THREE.AmbientLight(0xffffff, 0.35));
+    const sunLight = new THREE.PointLight(0xffffff, 60, 0, 1.6);
+    scene.add(sunLight);
+
+    // Central body with a soft glow
+    const body = new THREE.Mesh(
+        new THREE.SphereGeometry(0.42, 64, 64),
+        new THREE.MeshStandardMaterial({ color: COLORS.body, emissive: COLORS.body, emissiveIntensity: 1.6, roughness: 0.6 })
+    );
+    scene.add(body);
+    const glow = new THREE.Sprite(new THREE.SpriteMaterial({
+        map: makeGlowTexture(THREE), color: COLORS.body, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0.75,
+    }));
+    glow.scale.set(3.2, 3.2, 1);
+    scene.add(glow);
+    const bodyLabel = label('Central body', 'muted', COLORS.body);
+    bodyLabel.position.set(0, 0, -0.95);
+    scene.add(bodyLabel);
+
+    // Satellite
+    satellite = new THREE.Group();
+    satellite.add(new THREE.Mesh(
+        new THREE.SphereGeometry(0.13, 32, 32),
+        new THREE.MeshBasicMaterial({ color: COLORS.satellite })
+    ));
+    const satGlow = new THREE.Sprite(new THREE.SpriteMaterial({
+        map: makeGlowTexture(THREE), color: COLORS.satellite, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0.9,
+    }));
+    satGlow.scale.set(1.1, 1.1, 1);
+    satellite.add(satGlow);
+    satLabel = label('Satellite', '', COLORS.satellite);
+    satLabel.center.set(-0.15, 1.3);
+    satellite.add(satLabel);
+    scene.add(satellite);
+
+    dynamic = new THREE.Group();
+    scene.add(dynamic);
+
+    buildGui();
+    syncMeanAnomaly();
+    rebuild();
+
+    onResize(container, resize);
+    renderer.setAnimationLoop(tick);
+}
+
+function resetView() {
+    const d = Math.max(16, params.a * (1 + params.e) * 3.1);
+    camera.position.set(d * 0.78, -d * 0.62, d * 0.46);
+    camera.lookAt(0, 0, 0);
+    if (controls) { controls.target.set(0, 0, 0); controls.update(); }
+}
+
+function resize(width, height) {
     renderer.setSize(width, height, false);
     renderer.domElement.style.width = '100%';
     renderer.domElement.style.height = '100%';
-    fitCamera(width, height);
+    labelRenderer.setSize(width, height);
+    camera.aspect = width / height;
+    // Keep a ~48° horizontal field of view on portrait screens.
+    const fitFov = 2 * Math.atan(Math.tan(24 * DEG) / camera.aspect) / DEG;
+    camera.fov = Math.min(Math.max(45, fitFov), 85);
+    camera.updateProjectionMatrix();
+    const dpr = renderer.getPixelRatio();
+    resolution.set(width * dpr, height * dpr);
+    lineMaterials.forEach(m => m.resolution.copy(resolution));
 }
 
-function addEventListeners() {
-    const sliders = ['semi-major-axis', 'eccentricity', 'inclination', 'raan', 'arg-periapsis', 'true-anomaly'];
-    sliders.forEach(slider => {
-        document.getElementById(slider).addEventListener('input', updateOrbitParams);
-    });
+function rebuild() {
+    disposeGroup(dynamic);
+    dynamic.clear();
 
-    document.getElementById('autopan-toggle').addEventListener('change', toggleAutopan);
-    document.getElementById('horizontal-angle').addEventListener('input', updateCameraPosition);
-    document.getElementById('vertical-angle').addEventListener('input', updateCameraPosition);
-}
+    const R = rotation();
+    const P = planeRotation();
+    const apo = params.a * (1 + params.e);
+    const refRadius = Math.max(apo * 1.25, 6);
 
-function toggleAutopan(e) {
-    isAutopanning = e.target.checked;
-    if (!isAutopanning) {
-        // Set default values when autopan is turned off
-        document.getElementById('horizontal-angle').value = 62;
-        document.getElementById('vertical-angle').value = -2;
-        updateCameraPosition();
-    }
-}
-
-function updateOrbitParams() {
-    orbitParams.a = parseFloat(document.getElementById('semi-major-axis').value);
-    orbitParams.e = parseFloat(document.getElementById('eccentricity').value);
-    orbitParams.i = parseFloat(document.getElementById('inclination').value) * Math.PI / 180;
-    orbitParams.raan = parseFloat(document.getElementById('raan').value) * Math.PI / 180;
-    orbitParams.w = parseFloat(document.getElementById('arg-periapsis').value) * Math.PI / 180;
-    orbitParams.nu = parseFloat(document.getElementById('true-anomaly').value) * Math.PI / 180;
-
-    updateSliderValues();
-    updateOrbit();
-    updateReferenceElements();
-    updateOrbitalPlaneLabel();
-    updatePeriapsisLine();
-}
-
-function updateSliderValues() {
-    document.getElementById('semi-major-axis-value').textContent = orbitParams.a.toFixed(1);
-    document.getElementById('eccentricity-value').textContent = orbitParams.e.toFixed(2);
-    document.getElementById('inclination-value').textContent = (orbitParams.i * 180 / Math.PI).toFixed(0) + '°';
-    document.getElementById('raan-value').textContent = (orbitParams.raan * 180 / Math.PI).toFixed(0) + '°';
-    document.getElementById('arg-periapsis-value').textContent = (orbitParams.w * 180 / Math.PI).toFixed(0) + '°';
-    document.getElementById('true-anomaly-value').textContent = (orbitParams.nu * 180 / Math.PI).toFixed(0) + '°';
-}
-
-function updateOrbit() {
-    if (orbit) scene.remove(orbit);
-
-    const points = [];
-    const segments = 200;
-
-    for (let i = 0; i <= segments; i++) {
-        const theta = (i / segments) * 2 * Math.PI;
-        const r = orbitParams.a * (1 - orbitParams.e * orbitParams.e) / (1 + orbitParams.e * Math.cos(theta));
-        const x = r * Math.cos(theta);
-        const y = r * Math.sin(theta);
-
-        const xRotated = x * (Math.cos(orbitParams.w) * Math.cos(orbitParams.raan) - Math.sin(orbitParams.w) * Math.cos(orbitParams.i) * Math.sin(orbitParams.raan)) -
-                         y * (Math.sin(orbitParams.w) * Math.cos(orbitParams.raan) + Math.cos(orbitParams.w) * Math.cos(orbitParams.i) * Math.sin(orbitParams.raan));
-        const yRotated = x * (Math.cos(orbitParams.w) * Math.sin(orbitParams.raan) + Math.sin(orbitParams.w) * Math.cos(orbitParams.i) * Math.cos(orbitParams.raan)) +
-                         y * (Math.cos(orbitParams.w) * Math.cos(orbitParams.i) * Math.cos(orbitParams.raan) - Math.sin(orbitParams.w) * Math.sin(orbitParams.raan));
-        const zRotated = x * Math.sin(orbitParams.w) * Math.sin(orbitParams.i) + y * Math.cos(orbitParams.w) * Math.sin(orbitParams.i);
-
-        points.push(new THREE.Vector3(xRotated, yRotated, zRotated));
-    }
-
-    const orbitGeometry = new THREE.BufferGeometry().setFromPoints(points);
-    const orbitMaterial = new THREE.LineBasicMaterial({ color: 0x00FFFF }); // Cyan color
-    orbit = new THREE.Line(orbitGeometry, orbitMaterial);
-    scene.add(orbit);
-
-    updateSatellitePosition();
-    updateSliderValues();
-}
-
-function updateSatellitePosition() {
-    const r = orbitParams.a * (1 - orbitParams.e * orbitParams.e) / (1 + orbitParams.e * Math.cos(orbitParams.nu));
-    const x = r * Math.cos(orbitParams.nu);
-    const y = r * Math.sin(orbitParams.nu);
-
-    const xRotated = x * (Math.cos(orbitParams.w) * Math.cos(orbitParams.raan) - Math.sin(orbitParams.w) * Math.cos(orbitParams.i) * Math.sin(orbitParams.raan)) -
-                     y * (Math.sin(orbitParams.w) * Math.cos(orbitParams.raan) + Math.cos(orbitParams.w) * Math.cos(orbitParams.i) * Math.sin(orbitParams.raan));
-    const yRotated = x * (Math.cos(orbitParams.w) * Math.sin(orbitParams.raan) + Math.sin(orbitParams.w) * Math.cos(orbitParams.i) * Math.cos(orbitParams.raan)) +
-                     y * (Math.cos(orbitParams.w) * Math.cos(orbitParams.i) * Math.cos(orbitParams.raan) - Math.sin(orbitParams.w) * Math.sin(orbitParams.raan));
-    const zRotated = x * Math.sin(orbitParams.w) * Math.sin(orbitParams.i) + y * Math.cos(orbitParams.w) * Math.sin(orbitParams.i);
-
-    satellite.position.set(xRotated, yRotated, zRotated);
-    
-    // Update satellite label position
-    if (satelliteLabel) {
-        satelliteLabel.position.set(xRotated, yRotated + 0.5, zRotated);
-    }
-}
-
-function updateReferenceElements() {
-    // Remove existing elements
-    [xyPlane, orbitalPlane, lineOfNodes, xyPlaneLabel, orbitalPlaneLabel, lineOfNodesLabel].forEach(elem => {
-        if (elem) scene.remove(elem);
-    });
-
-    // Calculate the size of the orbital plane based on the orbit's size
-    const orbitSize = orbitParams.a * (1 + orbitParams.e) * 2; // Diameter of the orbit
-    const planeSize = orbitSize * 1.2; // Make the plane slightly larger than the orbit
-
-    // Create XY reference plane (semi-transparent light blue)
-    const xyGeometry = new THREE.PlaneGeometry(planeSize, planeSize);
-    const xyMaterial = new THREE.MeshBasicMaterial({ color: 0xADD8E6, transparent: true, opacity: 0.2, side: THREE.DoubleSide });
-    xyPlane = new THREE.Mesh(xyGeometry, xyMaterial);
-    xyPlane.renderOrder = -2;
-    scene.add(xyPlane);
-
-    // Create orbital plane (semi-transparent light orange)
-    const orbitalGeometry = new THREE.PlaneGeometry(planeSize, planeSize);
-    const orbitalMaterial = new THREE.MeshBasicMaterial({ color: 0xFFDAB9, transparent: true, opacity: 0.2, side: THREE.DoubleSide });
-    orbitalPlane = new THREE.Mesh(orbitalGeometry, orbitalMaterial);
-    updateOrbitalPlaneOrientation();
-    orbitalPlane.renderOrder = -1;
-    scene.add(orbitalPlane);
-
-    // Create orbital plane label
-    orbitalPlaneLabel = createMainLabel("Orbital Plane", 0xFFDAB9);
-    scene.add(orbitalPlaneLabel);
-
-    // Create line of nodes only if planes are not coplanar
-    const epsilon = 1e-6; // Threshold for considering planes coplanar
-    if (Math.abs(Math.sin(orbitParams.i)) > epsilon) {
-        // Calculate the direction of the line of nodes
-        const lineDirection = new THREE.Vector3(
-            Math.cos(orbitParams.raan),
-            Math.sin(orbitParams.raan),
-            0
-        ).normalize();
-
-        const lineLength = planeSize;
-        const lineGeometry = new THREE.BufferGeometry().setFromPoints([
-            new THREE.Vector3().addScaledVector(lineDirection, -lineLength/2),
-            new THREE.Vector3().addScaledVector(lineDirection, lineLength/2)
-        ]);
-        const lineMaterial = new THREE.LineBasicMaterial({ color: 0x8A2BE2 });
-        lineOfNodes = new THREE.Line(lineGeometry, lineMaterial);
-        scene.add(lineOfNodes);
-
-        // Add line of nodes label
-        lineOfNodesLabel = createMainLabel("Line of Nodes", 0x8A2BE2);
-        lineOfNodesLabel.position.copy(lineDirection.multiplyScalar(lineLength/2 + 0.5));
-        scene.add(lineOfNodesLabel);
-    }
-
-    // Update labels
-    const labelOffset = 2; // Adjust this value to change the offset of both labels
-    
-    xyPlaneLabel = createMainLabel("Reference Plane", 0xADD8E6);
-    xyPlaneLabel.position.set(planeSize/2, -labelOffset, -labelOffset);
-    scene.add(xyPlaneLabel);
-}
-
-function updateOrbitalPlaneOrientation() {
-    const rotationMatrix = new THREE.Matrix4();
-    rotationMatrix.makeRotationZ(orbitParams.raan);
-    rotationMatrix.multiply(new THREE.Matrix4().makeRotationX(orbitParams.i));
-    orbitalPlane.setRotationFromMatrix(rotationMatrix);
-}
-
-function updateOrbitalPlaneLabel(offset = 0.5) {
-    if (!orbitalPlaneLabel || !orbitalPlane) return;
-
-    // Define the fixed point in the orbital plane's local space (negative x and y quadrant)
-    const localPoint = new THREE.Vector3(-5, -5, 0);
-
-    // Create a matrix to transform the local point to world space
-    const matrix = new THREE.Matrix4();
-    orbitalPlane.updateMatrixWorld();
-    matrix.copy(orbitalPlane.matrixWorld);
-
-    // Transform the local point to world space
-    const worldPoint = localPoint.applyMatrix4(matrix);
-
-    // Get the normal vector of the orbital plane in world space
-    const normalVector = new THREE.Vector3(0, 0, 1);
-    normalVector.applyQuaternion(orbitalPlane.quaternion);
-
-    // Calculate the position for the label
-    const labelPosition = worldPoint.clone().add(normalVector.multiplyScalar(offset));
-
-    // Set the label position
-    orbitalPlaneLabel.position.copy(labelPosition);
-
-    // Make the label face the camera
-    orbitalPlaneLabel.quaternion.copy(camera.quaternion);
-}
-
-function updatePeriapsisLine() {
-    // Remove existing line and label if they exist
-    if (periapsisLine) scene.remove(periapsisLine);
-    if (periapsisLabel) scene.remove(periapsisLabel);
-
-    // Calculate periapsis position in the orbital plane
-    const periapsisDistance = orbitParams.a * (1 - orbitParams.e);
-    const periapsisPosition = new THREE.Vector3(
-        periapsisDistance * Math.cos(orbitParams.w),
-        periapsisDistance * Math.sin(orbitParams.w),
-        0
+    // Reference plane: filled disk + polar grid
+    const refGroup = new THREE.Group();
+    refGroup.name = 'planes';
+    const refDisk = new THREE.Mesh(
+        new THREE.CircleGeometry(refRadius, 128),
+        new THREE.MeshBasicMaterial({ color: COLORS.refPlane, transparent: true, opacity: 0.07, side: THREE.DoubleSide, depthWrite: false })
     );
+    refGroup.add(refDisk);
+    const grid = new THREE.PolarGridHelper(refRadius, 12, 6, 128, COLORS.refPlane, COLORS.refPlane);
+    grid.rotation.x = Math.PI / 2;
+    grid.material.transparent = true;
+    grid.material.opacity = 0.16;
+    grid.material.depthWrite = false;
+    refGroup.add(grid);
+    const refLabel = label('Reference plane', 'muted', COLORS.refPlane);
+    refLabel.position.set(refRadius * Math.cos(-120 * DEG), refRadius * Math.sin(-120 * DEG), 0);
+    refGroup.add(refLabel);
 
-    // Rotate the periapsis position based on inclination and RAAN
-    const rotationMatrix = new THREE.Matrix4();
-    rotationMatrix.makeRotationZ(orbitParams.raan);
-    rotationMatrix.multiply(new THREE.Matrix4().makeRotationX(orbitParams.i));
-    periapsisPosition.applyMatrix4(rotationMatrix);
+    // Orbital plane: disk through the focus
+    const orbRadius = apo * 1.12;
+    const orbDisk = new THREE.Mesh(
+        new THREE.CircleGeometry(orbRadius, 128),
+        new THREE.MeshBasicMaterial({ color: COLORS.orbPlane, transparent: true, opacity: 0.1, side: THREE.DoubleSide, depthWrite: false })
+    );
+    orbDisk.applyMatrix4(P);
+    refGroup.add(orbDisk);
+    const rim = [];
+    for (let k = 0; k <= 128; k++) {
+        const t = k / 128 * Math.PI * 2;
+        rim.push(new THREE.Vector3(orbRadius * Math.cos(t), orbRadius * Math.sin(t), 0).applyMatrix4(P));
+    }
+    refGroup.add(polyline(rim, COLORS.orbPlane, 1, { opacity: 0.35 }));
+    const orbLabel = label('Orbital plane', 'muted', COLORS.orbPlane);
+    orbLabel.position.copy(new THREE.Vector3(orbRadius * Math.cos(135 * DEG), orbRadius * Math.sin(135 * DEG), 0).applyMatrix4(P));
+    refGroup.add(orbLabel);
+    refGroup.visible = params.showPlanes;
+    dynamic.add(refGroup);
 
-    // Create line geometry
-    const lineGeometry = new THREE.BufferGeometry().setFromPoints([
-        new THREE.Vector3(0, 0, 0),
-        periapsisPosition
-    ]);
+    // Inertial axes
+    const axisLen = Math.min(refRadius * 0.85, Math.max(5, apo * 1.05));
+    dynamic.add(arrow(new THREE.Vector3(1, 0, 0), axisLen, COLORS.x, 'X'));
+    dynamic.add(arrow(new THREE.Vector3(0, 1, 0), axisLen, COLORS.y, 'Y'));
+    dynamic.add(arrow(new THREE.Vector3(0, 0, 1), axisLen * 0.75, COLORS.z, 'Z'));
 
-    // Create dashed line material
-    const lineMaterial = new THREE.LineDashedMaterial({
-        color: 0xFFFFFF,
-        dashSize: 0.2,
-        gapSize: 0.1,
-    });
+    // Orbit
+    const pts = [];
+    for (let k = 0; k <= 360; k++) pts.push(positionAt(k / 360 * Math.PI * 2, R));
+    dynamic.add(polyline(pts, COLORS.orbit, 3));
 
-    // Create the line and compute line distances (required for dashed lines)
-    periapsisLine = new THREE.Line(lineGeometry, lineMaterial);
-    periapsisLine.computeLineDistances();
-    scene.add(periapsisLine);
+    // Periapsis / apoapsis
+    const peri = positionAt(0, R);
+    dynamic.add(polyline([new THREE.Vector3(), peri], COLORS.periapsis, 1.5, { dashed: true, dashSize: 0.25, gapSize: 0.18, opacity: 0.85 }));
+    const periMark = new THREE.Mesh(new THREE.SphereGeometry(0.07, 16, 16), new THREE.MeshBasicMaterial({ color: COLORS.periapsis }));
+    periMark.position.copy(peri);
+    dynamic.add(periMark);
+    const periLabel = label('Periapsis', '', COLORS.periapsis);
+    periLabel.position.copy(peri.clone().multiplyScalar(1.12));
+    dynamic.add(periLabel);
+    if (params.e > 0.02) {
+        const apoPt = positionAt(Math.PI, R);
+        dynamic.add(polyline([new THREE.Vector3(), apoPt], COLORS.periapsis, 1, { dashed: true, dashSize: 0.15, gapSize: 0.2, opacity: 0.35 }));
+        const apoLabel = label('Apoapsis', 'muted', COLORS.periapsis);
+        apoLabel.position.copy(apoPt.clone().multiplyScalar(1.08));
+        dynamic.add(apoLabel);
+    }
 
-    // Create label for periapsis
-    periapsisLabel = createMainLabel("Periapsis", 0xFFFFFF);
-    
-    // Position label above the dashed line and within the orbit ellipse
-    const labelPosition = periapsisPosition.clone().multiplyScalar(0.8); // Adjust this factor to move the label
-    const normalVector = new THREE.Vector3(
-        Math.sin(orbitParams.i) * Math.sin(orbitParams.raan),
-        -Math.sin(orbitParams.i) * Math.cos(orbitParams.raan),
-        Math.cos(orbitParams.i)
-    ).normalize();
-    const offset = -0.5; // Adjust this value to move the label higher above the orbital plane
-    labelPosition.add(normalVector.multiplyScalar(offset));
+    // Line of nodes + ascending node
+    const inclined = Math.abs(Math.sin(params.i * DEG)) > 1e-3;
+    const nodeDir = new THREE.Vector3(Math.cos(params.raan * DEG), Math.sin(params.raan * DEG), 0);
+    if (inclined) {
+        const L = refRadius;
+        dynamic.add(polyline([nodeDir.clone().multiplyScalar(-L), nodeDir.clone().multiplyScalar(L)], COLORS.nodes, 1.5,
+            { dashed: true, dashSize: 0.35, gapSize: 0.2, opacity: 0.9 }));
+        const an = positionAt(-params.argp * DEG, R);
+        const anMark = new THREE.Mesh(new THREE.SphereGeometry(0.09, 16, 16), new THREE.MeshBasicMaterial({ color: COLORS.nodes }));
+        anMark.position.copy(an);
+        dynamic.add(anMark);
+        const anLabel = label('Ascending node', '', COLORS.nodes);
+        anLabel.center.set(-0.08, 0.5);
+        anLabel.position.copy(an.clone().multiplyScalar(1.06));
+        dynamic.add(anLabel);
+        const nLabel = label('Line of nodes', 'muted', COLORS.nodes);
+        nLabel.position.copy(nodeDir.clone().multiplyScalar(-L * 0.92));
+        dynamic.add(nLabel);
+    }
 
-    // Additional downward shift
-    labelPosition.y -= 0.5; // Adjust this value to shift the label higher
+    // Angle arcs: Ω (reference plane), i (about the node line), ω and ν (orbital plane)
+    const arcs = new THREE.Group();
+    arcs.name = 'arcs';
+    const rp = params.a * (1 - params.e);
+    const base = Math.max(0.9, Math.min(rp * 0.45, 2.4));
+    const inRef = (t, r) => new THREE.Vector3(r * Math.cos(t), r * Math.sin(t), 0);
+    const inOrb = (t, r) => new THREE.Vector3(r * Math.cos(t), r * Math.sin(t), 0).applyMatrix4(P);
+    const arcLabel = (text, pos, color) => { const l = label(text, 'sym', color); l.position.copy(pos); arcs.add(l); };
 
-    periapsisLabel.position.copy(labelPosition);
+    if (params.raan > 0.5 && inclined) {
+        const r = base * 1.5;
+        arcs.add(arc(r, 0, params.raan * DEG, inRef, COLORS.nodes));
+        arcLabel('Ω', inRef(params.raan * DEG / 2, r + 0.45), COLORS.nodes);
+    }
+    if (inclined) {
+        const r = base * 1.15;
+        const perp = (t, rr) => new THREE.Vector3(0, rr * Math.cos(t), rr * Math.sin(t))
+            .applyMatrix4(new THREE.Matrix4().makeRotationZ(params.raan * DEG));
+        arcs.add(arc(r, 0, params.i * DEG, perp, COLORS.orbPlane));
+        arcLabel('i', perp(params.i * DEG / 2, r + 0.4), COLORS.orbPlane);
+    }
+    if (params.argp > 0.5) {
+        const r = base;
+        arcs.add(arc(r, 0, params.argp * DEG, inOrb, COLORS.argPeri));
+        arcLabel('ω', inOrb(params.argp * DEG / 2, r + 0.4), COLORS.argPeri);
+    }
+    const nuArc = new THREE.Group();
+    nuArc.name = 'nuArc';
+    arcs.add(nuArc);
+    arcs.visible = params.showArcs;
+    dynamic.add(arcs);
 
-    scene.add(periapsisLabel);
+    resize(Math.max(container.clientWidth, 1), Math.max(container.clientHeight, 1));
+    updateSatellite();
 }
 
-function updateCameraPosition() {
-    if (!isAutopanning) {
-        cameraAngleHorizontal = parseFloat(document.getElementById('horizontal-angle').value) * Math.PI / 180;
-        cameraAngleVertical = parseFloat(document.getElementById('vertical-angle').value) * Math.PI / 180;
+function updateSatellite() {
+    const R = rotation();
+    const nu = params.nu * DEG;
+    satellite.position.copy(positionAt(nu, R));
 
-        const radius = 20; // Adjust this value to change the camera distance
-        camera.position.x = radius * Math.cos(cameraAngleVertical) * Math.cos(cameraAngleHorizontal);
-        camera.position.y = radius * Math.sin(cameraAngleVertical);
-        camera.position.z = radius * Math.cos(cameraAngleVertical) * Math.sin(cameraAngleHorizontal);
-        camera.lookAt(scene.position);
-
-        document.getElementById('horizontal-angle-value').textContent = (cameraAngleHorizontal * 180 / Math.PI).toFixed(0) + '°';
-        document.getElementById('vertical-angle-value').textContent = (cameraAngleVertical * 180 / Math.PI).toFixed(0) + '°';
+    // ν arc, drawn in the orbital plane from periapsis to the satellite
+    const arcs = dynamic.getObjectByName('arcs');
+    const nuArc = arcs && arcs.getObjectByName('nuArc');
+    if (nuArc) {
+        disposeGroup(nuArc);
+        nuArc.clear();
+        if (params.nu > 0.5) {
+            const rp = params.a * (1 - params.e);
+            const r = Math.max(0.7, Math.min(rp * 0.3, 1.6));
+            const inPeri = (t, rr) => new THREE.Vector3(rr * Math.cos(t), rr * Math.sin(t), 0).applyMatrix4(R);
+            const a = arc(r, 0, nu, inPeri, COLORS.satellite);
+            nuArc.add(a);
+            const l = label('ν', 'sym', COLORS.satellite);
+            l.position.copy(inPeri(nu / 2, r + 0.35));
+            nuArc.add(l);
+        }
     }
+
+    const r = radiusAt(nu);
+    const v = Math.sqrt(MU * (2 / r - 1 / params.a)) * AU_PER_YR_TO_KMS;
+    readout.period = Math.pow(params.a, 1.5).toFixed(2) + ' yr';
+    readout.rp = (params.a * (1 - params.e)).toFixed(2) + ' AU';
+    readout.ra = (params.a * (1 + params.e)).toFixed(2) + ' AU';
+    readout.r = r.toFixed(2) + ' AU';
+    readout.v = v.toFixed(1) + ' km/s';
 }
 
-function animate() {
-    requestAnimationFrame(animate);
-    
-    if (isAutopanning) {
-        const time = Date.now() * 0.001;
-        const radius = 20; // Keep this consistent with updateCameraPosition
-        camera.position.x = radius * Math.cos(time * 0.1);
-        camera.position.z = radius * Math.sin(time * 0.1);
-        camera.lookAt(scene.position);
-    } else {
-        updateCameraPosition();
+/* ---------------- Kepler propagation ---------------- */
+
+function syncMeanAnomaly() {
+    const nu = params.nu * DEG, e = params.e;
+    const E = 2 * Math.atan2(Math.sqrt(1 - e) * Math.sin(nu / 2), Math.sqrt(1 + e) * Math.cos(nu / 2));
+    meanAnomaly = E - e * Math.sin(E);
+}
+
+function trueFromMean(M, e) {
+    let E = e < 0.8 ? M : Math.PI;
+    for (let k = 0; k < 30; k++) {
+        const dE = (E - e * Math.sin(E) - M) / (1 - e * Math.cos(E));
+        E -= dE;
+        if (Math.abs(dE) < 1e-10) break;
     }
+    return 2 * Math.atan2(Math.sqrt(1 + e) * Math.sin(E / 2), Math.sqrt(1 - e) * Math.cos(E / 2));
+}
 
-    // Update orbital plane label position
-    updateOrbitalPlaneLabel(0.5); // Adjust this offset as needed
+/* ---------------- GUI ---------------- */
 
-    // Update all labels
-    const labels = [centralBodyLabel, satelliteLabel, xyPlaneLabel, orbitalPlaneLabel, lineOfNodesLabel, periapsisLabel];
-    labels.forEach(label => {
-        if (label) {
-            label.material.rotation = 0;
-            const distance = camera.position.distanceTo(label.position);
-            let scale;
-            if (label === centralBodyLabel) {
-                // Smaller scale for central body label
-                scale = Math.max(distance / 40, 0.2);
-            } else {
-                scale = Math.max(distance / 30, 0.3);
-            }
-            label.scale.set(scale * 8, scale * 2, 1);
-            label.renderOrder = 1000 + distance;
-        }
+const PRESETS = {
+    'Custom': null,
+    'Circular equatorial': { a: 4, e: 0, i: 0, raan: 0, argp: 0 },
+    'Inclined ellipse': { a: 4.2, e: 0.3, i: 35, raan: 40, argp: 60 },
+    'Polar': { a: 4, e: 0.05, i: 90, raan: 30, argp: 0 },
+    'Molniya-like': { a: 5, e: 0.72, i: 63.4, raan: 60, argp: 270 },
+    'Retrograde': { a: 4.5, e: 0.2, i: 150, raan: 120, argp: 45 },
+};
+
+function buildGui() {
+    const host = document.getElementById('gui-container');
+    gui = new GUI({ container: host, title: 'Controls' });
+    applyGuiTheme(gui);
+
+    gui.add(params, 'preset', Object.keys(PRESETS)).name('Preset').onChange(name => {
+        const p = PRESETS[name];
+        if (!p) return;
+        Object.assign(params, p);
+        gui.controllersRecursive().forEach(c => c.updateDisplay());
+        syncMeanAnomaly();
+        rebuild();
+        resetView();
     });
 
-    // Update axis labels
-    [xAxis, yAxis, zAxis].forEach(axis => {
-        if (axis && axis.children[2]) {
-            const label = axis.children[2];
-            label.material.rotation = 0;
-            const distance = camera.position.distanceTo(label.position);
-            const scale = Math.max(distance / 20, 0.5);
-            label.scale.set(scale, scale, 1);
-            label.renderOrder = 2000 + distance;
-        }
-    });
+    const el = gui.addFolder('Orbital elements');
+    const changed = () => { params.preset = 'Custom'; gui.controllersRecursive().forEach(c => c.updateDisplay()); syncMeanAnomaly(); rebuild(); };
+    el.add(params, 'a', 1, 10, 0.1).name('a — semi-major axis [AU]').onChange(changed);
+    el.add(params, 'e', 0, 0.95, 0.01).name('e — eccentricity').onChange(changed);
+    el.add(params, 'i', 0, 180, 0.5).name('i — inclination [°]').onChange(changed);
+    el.add(params, 'raan', 0, 360, 1).name('Ω — RAAN [°]').onChange(changed);
+    el.add(params, 'argp', 0, 360, 1).name('ω — arg. of periapsis [°]').onChange(changed);
+    el.add(params, 'nu', 0, 360, 1).name('ν — true anomaly [°]').decimals(1).listen().onChange(() => { syncMeanAnomaly(); updateSatellite(); });
 
-    // Update satellite label position
-    if (satelliteLabel && satellite) {
-        satelliteLabel.position.copy(satellite.position).add(new THREE.Vector3(0, 0.5, 0));
+    const motion = gui.addFolder('Motion');
+    motion.add(params, 'animate').name('Propagate (Kepler)');
+    motion.add(params, 'speed', 0.1, 5, 0.1).name('Speed [yr/s]');
+
+    const state = gui.addFolder('State');
+    state.add(readout, 'period').name('Period T').disable().listen();
+    state.add(readout, 'rp').name('Periapsis r_p').disable().listen();
+    state.add(readout, 'ra').name('Apoapsis r_a').disable().listen();
+    state.add(readout, 'r').name('Radius r').disable().listen();
+    state.add(readout, 'v').name('Speed v').disable().listen();
+
+    const view = gui.addFolder('View');
+    view.add(params, 'autoRotate').name('Auto-rotate camera').onChange(v => { controls.autoRotate = v; });
+    view.add(params, 'showPlanes').name('Planes').onChange(rebuild);
+    view.add(params, 'showArcs').name('Angle arcs').onChange(rebuild);
+    view.add(params, 'showLabels').name('Labels').onChange(v => { labelRenderer.domElement.style.display = v ? '' : 'none'; });
+    view.add({ reset: resetView }, 'reset').name('Reset view');
+}
+
+/* ---------------- loop ---------------- */
+
+const clock = new THREE.Clock();
+function tick() {
+    const dt = Math.min(clock.getDelta(), 0.1);
+    if (params.animate) {
+        const n = Math.sqrt(MU / Math.pow(params.a, 3)); // rad / yr
+        meanAnomaly = (meanAnomaly + n * dt * params.speed) % (Math.PI * 2);
+        let nu = trueFromMean(meanAnomaly, params.e);
+        if (nu < 0) nu += Math.PI * 2;
+        params.nu = nu / DEG;
+        updateSatellite();
     }
-
+    controls.update();
     renderer.render(scene, camera);
+    labelRenderer.render(scene, camera);
 }
 
-if (window.ResizeObserver) {
-    const ro = new ResizeObserver(() => resizeVisualization());
-    const el = document.getElementById('orbit-visualization');
-    if (el) ro.observe(el);
+try {
+    init();
+} catch (err) {
+    console.error(err);
+    container.innerHTML = '<div class="viz-error">WebGL could not start in this browser. Try enabling hardware acceleration or another browser.</div>';
 }
-
-init();
-resizeVisualization();

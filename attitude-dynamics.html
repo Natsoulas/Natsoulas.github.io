@@ -13,7 +13,15 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
+          "lil-gui": "https://cdn.jsdelivr.net/npm/lil-gui@0.20.0/dist/lil-gui.esm.min.js"
+        }
+      }
+    </script>
     <script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"></script>
     <script>
       window.MathJax = { chtml: { scale: 0.95 } };
@@ -52,30 +60,18 @@
         </header>
 
         <section class="lab visualization-container" aria-label="Attitude visualization">
-                <div id="attitude-visualization" class="lab-viewport"></div>
-                <div class="controls-overlay">
-                    <div class="quat-section">
-                        <h3>Quaternion (scalar-first)</h3>
-                        <div class="quat-grid">
-                            <input id="q0" type="number" step="any" value="1" aria-label="q0">
-                            <input id="q1" type="number" step="any" value="0" aria-label="q1">
-                            <input id="q2" type="number" step="any" value="0" aria-label="q2">
-                            <input id="q3" type="number" step="any" value="0" aria-label="q3">
-                        </div>
-                        <button class="apply-btn" id="apply-quat">Apply Quaternion</button>
-                    </div>
-                    <hr>
-                    <div class="dcm-section">
-                        <h3>Direction Cosine Matrix</h3>
-                        <div class="matrix-grid" id="dcm-grid"></div>
-                        <button class="apply-btn" id="apply-dcm">Apply DCM</button>
-                    </div>
-                </div>
+                <div id="attitude-visualization" class="lab-viewport">
+                <div class="viz-hint"><iconify-icon icon="mdi:gesture-swipe"></iconify-icon><span class="hint-fine">Drag to rotate Sputnik · right-drag to orbit · scroll to zoom</span><span class="hint-coarse">Drag to rotate · two fingers to orbit &amp; zoom</span></div>
+            </div>
+                <div class="controls-overlay" id="gui-container"></div>
         </section>
         <div class="legend" aria-label="Legend">
-            <span><i style="background:#ff453a"></i>Body X</span>
-            <span><i style="background:#32d74b"></i>Body Y</span>
-            <span><i style="background:#0a84ff"></i>Body Z</span>
+            <span><i style="background:#ff5f57"></i>b̂₁</span>
+            <span><i style="background:#32d74b"></i>b̂₂</span>
+            <span><i style="background:#0a84ff"></i>b̂₃</span>
+            <span><i style="background:#9aa6b5"></i>Inertial frame N</span>
+            <span><i style="background:#ffcf4a"></i>Angular velocity ω</span>
+            <span><i style="background:#4dd8ff"></i>b̂₁ tip trace</span>
         </div>
 
         <section class="explanations">
@@ -85,32 +81,32 @@
                 <div class="instruction-card">
                     <h3><iconify-icon icon="mdi:gesture-tap-hold"></iconify-icon>Mouse &amp; touch</h3>
                     <ul>
-                        <li>Click or touch and drag to rotate Sputnik freely</li>
-                        <li>Dragging stops any active spin</li>
+                        <li>Drag (one finger on touch) to rotate Sputnik about the screen axes</li>
+                        <li>Right-drag or two fingers to orbit the camera; scroll or pinch to zoom</li>
+                        <li>Dragging the spacecraft stops any active spin</li>
                     </ul>
                 </div>
                 <div class="instruction-card">
-                    <h3><iconify-icon icon="mdi:alpha-q-box-outline"></iconify-icon>Quaternion</h3>
+                    <h3><iconify-icon icon="mdi:alpha-q-box-outline"></iconify-icon>Quaternion β</h3>
                     <ul>
-                        <li>Enter a scalar-first quaternion [q₀, q₁, q₂, q₃]</li>
-                        <li>Click “Apply Quaternion” to update attitude</li>
-                        <li>Use “Zero All” or “Reset to Identity” for quick settings</li>
+                        <li>Edit the scalar-first Euler parameters β₀…β₃ and press “Apply β”</li>
+                        <li>Input is normalized; the principal rotation angle Φ is shown live</li>
                     </ul>
                 </div>
                 <div class="instruction-card">
-                    <h3><iconify-icon icon="mdi:matrix"></iconify-icon>Direction Cosine Matrix</h3>
+                    <h3><iconify-icon icon="mdi:matrix"></iconify-icon>DCM &amp; Euler angles</h3>
                     <ul>
-                        <li>Enter values in the 3×3 DCM grid</li>
-                        <li>Click “Apply DCM” to update attitude</li>
-                        <li>Use the rotation generators for single-axis DCMs</li>
+                        <li>Type a [BN] matrix and press “Apply DCM”</li>
+                        <li>Or drag the 3-2-1 yaw/pitch/roll sliders to set attitude directly</li>
+                        <li>All representations stay in sync as the body moves</li>
                     </ul>
                 </div>
                 <div class="instruction-card">
                     <h3><iconify-icon icon="mdi:rotate-orbit"></iconify-icon>Angular velocity</h3>
                     <ul>
-                        <li>Find spin options at the bottom of the controls panel</li>
-                        <li>Enter body rates in deg/s or pick a preset</li>
-                        <li>“Start Spin” runs continuous rotation; DCM and quaternion update in real time</li>
+                        <li>Set body rates ω₁, ω₂, ω₃ in °/s or pick a preset</li>
+                        <li>“Start spin” integrates the quaternion kinematics in real time</li>
+                        <li>The cyan trace follows the b̂₁ tip; the yellow arrow is ω</li>
                     </ul>
                 </div>
             </div>
@@ -137,7 +133,7 @@
                 C_{21} & C_{22} & C_{23} \\
                 C_{31} & C_{32} & C_{33}
                 \end{bmatrix}$$</p>
-                <p>The columns represent the body coordinate axes expressed in the inertial frame.</p>
+                <p>Here \(\mathbf{C} = [BN]\): its rows are the body axes \(\hat{\mathbf{b}}_i\) expressed in the inertial frame, and it maps inertial components into body components.</p>
                 <p>From quaternions, the DCM can be computed as:</p>
                 <p class="equation">$$\mathbf{C} = (q_0^2 - \vec{q}^T\vec{q})\mathbf{I}_{3×3} + 2\vec{q}\vec{q}^T - 2q_0[\vec{q}×]$$</p>
             </div>
@@ -186,11 +182,11 @@
             
             <div class="explanation-item">
                 <h3>Body Frame Axes</h3>
-                <p>The red, green, and blue axes in the visualization represent the body-fixed coordinate frame:</p>
+                <p>The red, green, and blue arrows represent the body-fixed frame B; the dashed gray axes are the inertial frame N:</p>
                 <ul>
-                    <li>X-axis (red) - Body forward direction</li>
-                    <li>Y-axis (green) - Body upward direction</li>
-                    <li>Z-axis (blue) - Body right direction</li>
+                    <li>\(\hat{\mathbf{b}}_1\) (red) – forward, toward the sphere's front</li>
+                    <li>\(\hat{\mathbf{b}}_2\) (green) – up</li>
+                    <li>\(\hat{\mathbf{b}}_3\) (blue) – completes the right-handed set</li>
                 </ul>
                 <p>This right-handed coordinate system rotates with the spacecraft.</p>
             </div>
