@@ -3,6 +3,7 @@ import { C as COL, el, fitCanvas, redrawer, button, readout, text, withAlpha, pl
 import { PRELUDE, REF, parseNav, parseObs } from './rx-ref.js';
 import { EXERCISES } from './rx-exercises.js';
 import { task, challenges } from './game.js';
+import { onExternalChange } from './save.js';
 
 const REF_NAMES = Object.keys(REF);
 const REF_SRC = REF_NAMES.map((n) => REF[n].toString()).join('\n\n');
@@ -10,7 +11,13 @@ const LS_CODE = (n) => `gnss-rx-code:${n}`;
 const LS_PASS = (n) => `gnss-rx-pass:${n}`;
 const store = {
     get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
-    set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* ignore */ } },
+    set(k, v) {
+        try {
+            localStorage.setItem(k, v);
+            const m = JSON.parse(localStorage.getItem('gnss-meta') || '{}');
+            localStorage.setItem('gnss-meta', JSON.stringify({ ...m, updatedAt: Date.now() }));
+        } catch (e) { /* ignore */ }
+    },
     del(k) { try { localStorage.removeItem(k); } catch (e) { /* ignore */ } },
 };
 
@@ -218,6 +225,9 @@ function exerciseCard(ex, index) {
         }
     }
     document.addEventListener('rx-passed', paintDeps);
+    // Another tab edited this code or passed this exercise: follow along (unless we're typing here).
+    onExternalChange(LS_CODE(ex.name), (v) => { if (typeof v === 'string' && document.activeElement !== ta) { ta.value = v; fit(); } });
+    onExternalChange(LS_PASS(ex.name), (v) => { if (v) { card.classList.add('is-done'); document.dispatchEvent(new CustomEvent('rx-passed', { detail: ex.name })); } });
     return card;
 }
 

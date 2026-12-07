@@ -3,6 +3,7 @@
 import { el } from './common.js';
 import { GENERATORS } from './practice-gen.js';
 import { chapterProgress, onProgress, toast } from './game.js';
+import { readJSON, writeJSON, onExternalChange, openSaveDialog } from './save.js';
 
 const KEY = 'gnss-practice-v1';
 const INTERVALS = [0, 1, 3, 7, 16, 35]; // days until next review, by Leitner box 0..5
@@ -10,9 +11,30 @@ const SESSION_LEN = 8;
 const HEARTS = 3;
 const DAILY_GOAL = 1; // sessions per day to keep the streak
 
-let S = { items: {}, streak: { count: 0, last: null, best: 0 }, xp: 0, sessionsToday: 0, today: null, skipped: [] };
-try { S = { ...S, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch (e) { /* fresh */ }
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* ignore */ } };
+const EMPTY = () => ({ items: {}, streak: { count: 0, last: null, best: 0 }, xp: 0, sessionsToday: 0, today: null, skipped: [] });
+let S = { ...EMPTY(), ...readJSON(KEY) };
+let pendingXp = 0; // XP earned in this tab since the last save (added to the stored total)
+
+// Merge another tab's saved state with ours: newest review per item wins, streaks keep the most
+// recent day, XP accumulates.
+function merge(stored, mine) {
+    const out = { ...EMPTY(), ...stored };
+    out.items = { ...(stored.items || {}) };
+    Object.entries(mine.items || {}).forEach(([k, it]) => {
+        const o = out.items[k];
+        if (!o || (it.t || 0) >= (o.t || 0)) out.items[k] = it;
+    });
+    const a = stored.streak || {}, b = mine.streak || {};
+    const newer = (b.last ?? -1) > (a.last ?? -1) || ((b.last ?? -1) === (a.last ?? -1) && (b.count || 0) >= (a.count || 0)) ? b : a;
+    out.streak = { ...newer, best: Math.max(a.best || 0, b.best || 0) };
+    out.skipped = [...new Set([...(stored.skipped || []), ...(mine.skipped || [])])];
+    if (stored.today === mine.today) out.sessionsToday = Math.max(stored.sessionsToday || 0, mine.sessionsToday || 0);
+    else if ((mine.today || 0) > (stored.today || 0)) { out.today = mine.today; out.sessionsToday = mine.sessionsToday; }
+    out.xp = (stored.xp || 0) + pendingXp;
+    return out;
+}
+const save = () => { S = merge(readJSON(KEY), S); pendingXp = 0; writeJSON(KEY, S); };
+onExternalChange(KEY, (v) => { if (v) { S = { ...EMPTY(), ...v }; emit(); } });
 
 const dayNum = (d = new Date()) => Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 86400000);
 const today = () => dayNum();
@@ -30,6 +52,7 @@ function schedule(key, ch, ok) {
     else { it.box = 0; it.wrong++; }
     it.due = today() + INTERVALS[it.box];
     it.ch = ch;
+    it.t = Date.now();
     save();
 }
 export function dueItems() {
@@ -43,7 +66,7 @@ document.addEventListener('gnss-answer', (e) => {
     const key = `ps:${chapter}:${qi}`;
     const it = S.items[key];
     if (!ok) schedule(key, chapter, false);
-    else if (!it) { S.items[key] = { box: 1, due: today() + 1, right: 1, wrong: 0, ch: chapter }; save(); }
+    else if (!it) { S.items[key] = { box: 1, due: today() + 1, right: 1, wrong: 0, ch: chapter, t: Date.now() }; save(); }
     emit();
 });
 
@@ -208,6 +231,7 @@ export function startSession(focusCh) {
             }
         }
         S.xp += st.xp;
+        pendingXp += st.xp;
         save();
         modal.innerHTML = `
           <div class="pr-top"><button class="pr-x" type="button" aria-label="Close">×</button></div>
@@ -243,6 +267,16 @@ export function initPractice(problemSets) {
       <button class="fig-btn primary hud-go" type="button"><iconify-icon icon="mdi:lightning-bolt"></iconify-icon> Practice<span class="hud-due"></span></button>
       <a class="fig-btn hud-next" href="#">Continue</a>`;
     hud.insertBefore(box, hud.querySelector('.hud-chapters'));
+    const resetBtn = hud.querySelector('.hud-reset');
+    if (resetBtn) {
+        const saveBtn = resetBtn.cloneNode(false);
+        saveBtn.className = 'hud-save icon-btn';
+        saveBtn.title = 'Progress: saved in this browser · backup & restore';
+        saveBtn.setAttribute('aria-label', 'Progress, backup and restore');
+        saveBtn.innerHTML = '<iconify-icon icon="mdi:content-save-outline"></iconify-icon>';
+        saveBtn.addEventListener('click', openSaveDialog);
+        resetBtn.replaceWith(saveBtn);
+    }
     box.querySelector('.hud-go').addEventListener('click', () => startSession());
     box.querySelector('.hud-next').addEventListener('click', (e) => { e.preventDefault(); document.getElementById(nextChapter()).scrollIntoView({ behavior: 'smooth' }); });
 

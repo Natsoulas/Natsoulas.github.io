@@ -1,9 +1,9 @@
 // Game layer: XP, ranks, live lab challenges and problem sets, persisted in localStorage.
 import { el } from './common.js';
+import { readJSON, writeJSON, onExternalChange, requestPersistence, resetAll } from './save.js';
 
 const KEY = 'gnss-course-progress-v1';
-let saved = {};
-try { saved = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { saved = {}; }
+const saved = readJSON(KEY);
 const done = new Set(saved.done || []);
 const tries = saved.tries || {};
 
@@ -25,9 +25,27 @@ export const RANKS = [
     { f: 0.95, name: 'RTK fixed', note: 'Integer ambiguities resolved. Centimeters.' },
 ].map((r) => ({ ...r, get xp() { return Math.round(r.f * maxXp()); } }));
 
+// Merge with what other tabs saved since we loaded, so no tab can overwrite another's progress.
 function persist() {
-    try { localStorage.setItem(KEY, JSON.stringify({ done: [...done], tries })); } catch (e) { /* private mode */ }
+    const cur = readJSON(KEY);
+    (cur.done || []).forEach((id) => done.add(id));
+    Object.entries(cur.tries || {}).forEach(([k, v]) => { tries[k] = Math.max(tries[k] || 0, v); });
+    writeJSON(KEY, { done: [...done], tries });
 }
+
+// Live sync: progress made in another tab shows up here without a reload.
+onExternalChange(KEY, (v) => {
+    if (!v) return;
+    let changed = false;
+    (v.done || []).forEach((id) => {
+        if (done.has(id)) return;
+        done.add(id);
+        changed = true;
+        const it = items.get(id);
+        if (it && it.el) it.el.classList.add('is-done', ...(it.kind === 'quiz' ? ['answered'] : []));
+    });
+    if (changed) emit();
+});
 
 export function totalXp() {
     let s = 0;
@@ -53,18 +71,14 @@ function complete(id) {
     if (done.has(id)) return;
     done.add(id);
     persist();
+    requestPersistence();
     const it = items.get(id);
     if (it && it.el) it.el.classList.add('is-done');
     toast(`+${it ? it.xp : 0} XP · ${it ? it.title : ''}`);
     emit(id);
 }
 
-export function resetProgress() {
-    done.clear();
-    Object.keys(tries).forEach((k) => delete tries[k]);
-    persist();
-    location.reload();
-}
+export function resetProgress() { resetAll(); }
 
 // ---------- Toasts ----------
 let toastBox;

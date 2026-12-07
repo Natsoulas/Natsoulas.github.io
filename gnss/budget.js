@@ -36,12 +36,12 @@ export function initBudget(root, report = () => {}) {
     segmented(panel, {
         label: 'Receiver', value: st.mode,
         options: [{ value: 'single', label: 'Single-freq (L1)' }, { value: 'dual', label: 'Dual-freq (L1/L5)' }],
-        onChange: (v) => { st.mode = v; COMPONENTS.forEach((c) => { st.vals[c.key] = c[v]; ctls[c.key].set(c[v], true); }); update(); },
+        onChange: (v) => { st.touched = true; st.mode = v; COMPONENTS.forEach((c) => { st.vals[c.key] = c[v]; ctls[c.key].set(c[v], true); }); update(); },
     });
     COMPONENTS.forEach((c) => {
         ctls[c.key] = slider(panel, {
             label: `<i class="sw" style="background:${c.color}"></i>${c.name}`, min: 0, max: c.key === 'iono' ? 10 : 3, step: 0.05, value: st.vals[c.key],
-            fmt: (v) => `${v.toFixed(2)} m`, onInput: (v) => { st.vals[c.key] = v; update(); },
+            fmt: (v) => `${v.toFixed(2)} m`, onInput: (v) => { st.touched = true; st.vals[c.key] = v; update(); },
         });
     });
     const sub = el('div', 'ctl-sep', 'Atmosphere along one line of sight');
@@ -64,7 +64,7 @@ export function initBudget(root, report = () => {}) {
           <div class="kv"><span>Slant iono delay at L1 (obliquity ${ob.toFixed(2)})</span><b class="c-red">${l1.toFixed(2)} m</b></div>
           <div class="kv"><span>Slant tropo delay (2.4 m zenith)</span><b class="c-teal">${(2.4 * tropoMap(st.el)).toFixed(2)} m</b></div>
           <div class="kv"><span>Iono-free noise gain L1/L2 · L1/L5</span><b>${ifNoiseGain(F_L1, F_L2).toFixed(2)} · ${ifNoiseGain(F_L1, F_L5).toFixed(2)}</b></div>`;
-        report({ mode: st.mode, uere, pdop: D ? D.PDOP : null, slantL1: l1, tec: st.tec, el: st.el });
+        report({ mode: st.mode, uere, pdop: D ? D.PDOP : null, slantL1: l1, tec: st.tec, el: st.el, touched: !!st.touched });
         redraw();
     }
     shared.on((s, patch, src) => { if (src === 'dop') update(); });

@@ -1,6 +1,6 @@
 // Wires the chapters together: figures, lab missions, problem sets and the progress HUD.
 import { $, el } from './common.js';
-import { challenges, problemSet, onProgress, totalXp, maxXp, rankFor, RANKS, chapterProgress, resetProgress } from './game.js';
+import { challenges, problemSet, onProgress, totalXp, maxXp, rankFor, RANKS, chapterProgress } from './game.js';
 import { initRanging } from './ranging.js';
 import { initCorrelation, initAcquisition } from './codes.js';
 import { initDLL, initPLL } from './tracking.js';
@@ -70,14 +70,14 @@ lab('ch-pll', '.figure', initPLL, [
 lab('ch-errors', '.figure', initBudget, [
     { id: 'single', xp: 15, title: 'Single-frequency reality', desc: 'Switch to a single-frequency receiver and read off the UERE.', check: (s) => s.mode === 'single' && s.uere > 5 },
     { id: 'storm', xp: 25, title: 'Storm at low elevation', desc: 'Make the slant L1 iono delay exceed 40 m.', check: (s) => s.slantL1 > 40 },
-    { id: 'meter', xp: 30, title: 'Sub-meter 3D', desc: 'Get PDOP × UERE below 1 m (you may need to tune the sky plot too).', check: (s) => s.pdop && s.uere * s.pdop < 1 },
+    { id: 'meter', xp: 30, title: 'Sub-meter 3D', desc: 'Adjust the budget so PDOP × UERE is below 1 m (you may need to tune the sky plot too).', check: (s) => s.touched && s.pdop && s.uere * s.pdop < 1 },
 ]);
 
 // ---------- Chapter 7: geometry ----------
 lab('ch-dop', '.figure', initGeometry, [
     { id: 'bad', xp: 20, title: 'Terrible geometry', desc: 'Make PDOP exceed 10.', check: (s) => s.dop && s.dop.PDOP > 10 },
     { id: 'four', xp: 35, title: 'The best four', desc: 'In the sandbox, use exactly 4 satellites with PDOP < 1.8.', check: (s) => s.mode === 'sandbox' && s.n === 4 && s.dop && s.dop.PDOP < 1.8 },
-    { id: 'vert', xp: 25, title: 'Why vertical is worse', desc: 'Find a geometry where VDOP > 2 × HDOP.', check: (s) => s.dop && s.dop.VDOP > 2 * s.dop.HDOP },
+    { id: 'vert', xp: 25, title: 'Why vertical is worse', desc: 'Find a geometry where VDOP > 2 × HDOP — drag satellites in the sandbox, or raise the mask to 20°+.', check: (s) => (s.mode === 'sandbox' || s.mask >= 20) && s.dop && s.dop.VDOP > 2 * s.dop.HDOP },
     { id: 'pole', xp: 20, title: 'The polar hole', desc: 'With the real constellation, go to |latitude| ≥ 80° with a 10°+ mask.', check: (s) => s.mode === 'live' && Math.abs(s.lat) >= 80 && s.mask >= 10 },
 ]);
 
@@ -187,7 +187,6 @@ onProgress(() => {
         });
     });
 });
-$('.hud-reset').addEventListener('click', () => { if (confirm('Reset all course progress?')) resetProgress(); });
 
 // Highlight the chapter in view in the HUD's chapter strip.
 const strip = hud.querySelectorAll('.hud-ch');

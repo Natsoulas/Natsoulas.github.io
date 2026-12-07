@@ -376,3 +376,22 @@ dialog.practice::backdrop { background: rgba(0,0,0,.6); backdrop-filter: blur(3p
 .pr-big.lose { color: var(--c-red); }
 .pr-streak { color: var(--c-gold) !important; font-weight: 600; font-size: 16px; }
 .pr-streak iconify-icon { vertical-align: -3px; }
+
+/* Save & sync dialog */
+.hud-save { width: 30px; height: 30px; font-size: 16px; }
+.save-title { font-size: 15px; }
+.save-body { display: flex; flex-direction: column; gap: 8px; font-size: 14px; color: var(--text-2); }
+.save-body p { margin: 2px 0; line-height: 1.55; }
+.save-body h4 { margin: 14px 0 2px; font-size: 13px; font-family: var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+.save-body h4.danger { color: var(--c-red); }
+.save-body .kv { display: flex; justify-content: space-between; gap: 12px; padding: 6px 10px; background: var(--surface-2); border-radius: 8px; }
+.save-body .kv b { font: 600 13px var(--mono); color: var(--text); }
+.save-body .kv b.ok { color: var(--c-green); } .save-body .kv b.c-gold { color: var(--c-gold); }
+.save-up { cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.save-dl, .save-copy { display: inline-flex; align-items: center; gap: 6px; }
+.save-paste summary { cursor: pointer; font-size: 13px; color: var(--accent); margin-top: 4px; }
+.save-paste textarea { width: 100%; margin: 8px 0; font: 12px var(--mono); color: var(--text); background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 8px; }
+.save-msg:empty { display: none; }
+.save-msg.ok { color: var(--c-green); } .save-msg.bad { color: var(--c-red); }
+.linkish { background: none; border: 0; padding: 0; color: var(--accent); font: inherit; cursor: pointer; text-decoration: underline; }
+.save-reset { align-self: flex-start; color: var(--c-red); }
