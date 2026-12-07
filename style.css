@@ -592,7 +592,9 @@ mjx-container { color: var(--text); }
     letter-spacing: .1em;
     text-transform: uppercase;
     color: var(--muted);
-    padding: 14px 16px 10px;
+    height: auto;
+    line-height: 1.3;
+    padding: 14px 16px 12px;
     border-bottom: 1px solid var(--border);
     background: var(--bg-elev);
     position: sticky;
@@ -601,12 +603,15 @@ mjx-container { color: var(--text); }
 }
 .lil-gui.site-gui.root > .children { padding: 4px 6px 12px; }
 .lil-gui.site-gui .lil-gui > .title {
-    font: 600 13px var(--font);
+    font: 600 13px/1.3 var(--font);
     color: var(--text);
-    padding: 12px 10px 8px;
-    border: 0;
+    height: auto !important;
+    padding: 12px 10px 10px;
+    border: 0 !important;
     background: transparent;
+    text-decoration: none !important;
 }
+.lil-gui.site-gui .lil-gui > .title:focus-visible { color: var(--accent); }
 .lil-gui.site-gui .lil-gui { border-top: 1px solid var(--border); margin-top: 4px; }
 .lil-gui.site-gui .lil-gui > .children { border-left: 0; padding: 0 4px 8px; }
 .lil-gui.site-gui .controller { margin: 0 0 2px; padding: 0 6px; min-height: 32px; }
